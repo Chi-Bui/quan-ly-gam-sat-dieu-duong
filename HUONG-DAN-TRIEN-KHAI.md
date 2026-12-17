@@ -11,7 +11,7 @@ Cần có:
 
 ## Bước 1. Fork mã nguồn về GitHub của bạn
 
-1. Đăng nhập GitHub, mở trang kho gốc: https://github.com/__GITHUB_REPO__
+1. Đăng nhập GitHub, mở trang kho gốc: https://github.com/phanduythang/quan-ly-gam-sat-dieu-duong
 2. Bấm nút **Fork** (góc trên bên phải) → **Create fork**.
 3. Bạn có bản sao tại `https://github.com/<tên-của-bạn>/<tên-kho>`.
 
