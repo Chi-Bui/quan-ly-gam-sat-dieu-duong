@@ -1,7 +1,7 @@
 # Điều dưỡng số — bản mẫu
 
 Webapp quản lý công tác điều dưỡng cấp bệnh viện cho Phòng Điều dưỡng: nhân sự, văn bản,
-giám sát quy trình kỹ thuật 2 cấp, giám sát vệ sinh tay, báo cáo ngày/tháng, dashboard.
+giám sát quy trình kỹ thuật 2 cấp, giám sát vệ sinh tay, báo cáo đào tạo – NCKH, dashboard.
 **React + Vite** (giao diện) · **Cloudflare Pages + D1 + R2** (backend), miễn phí, không phụ
 thuộc dịch vụ ngoài nào.
 
@@ -116,7 +116,7 @@ bản cài đặt tự chạy migration còn thiếu ở lần gọi API đầu 
 | 2 | **Nhân sự** | Hồ sơ điều dưỡng theo đơn vị: ảnh đại diện, ngày sinh, trình độ, chức danh, CCHN, điện thoại, đối tượng (Quân/LĐHĐ), loại (Chính thức/Học việc/Thử việc) và các mốc học việc – thử việc – hợp đồng; import/xuất Excel; cảnh báo hạn CCHN; **nhật ký thay đổi từng hồ sơ**. |
 | 3 | **Văn bản** | Kho văn bản pháp quy/chuyên môn: tải tệp lên R2, phân loại, tìm kiếm, theo dõi hiệu lực. |
 | 4 | **Giám sát** | Phiếu chấm bảng kiểm (2 cấp), mỗi mục kèm được **ảnh minh chứng** chụp thẳng bằng điện thoại → tự tính Đạt/Không đạt → thống kê theo quy trình / đơn vị / cấp / thời gian. |
-| 5 | **Báo cáo** | (a) Báo cáo tháng của đơn vị: nhập → nộp → Phòng ĐD duyệt/trả lại. (b) Báo cáo tổng hợp: gộp số liệu đã duyệt + giám sát, xuất Word/Excel. |
+| 5 | **Báo cáo** | Đào tạo liên tục, nghiên cứu khoa học, sáng kiến, báo cáo khoa học, bài báo. Báo cáo ngày / tháng / tổng hợp có sẵn mã nhưng **đang ẩn** — đặt `AN_BAO_CAO_NGAY_THANG = false` trong `src/lib/tinhNang.js` để bật lại. |
 | 6 | **Cấu hình** | Đơn vị, cơ quan ban hành, quy trình + bảng kiểm, chỉ số báo cáo, **cấu hình báo cáo**, người dùng, tham số hệ thống. Danh mục đơn vị **và danh sách tài khoản** đều có xuất/nhập Excel (chỉ admin). |
 
 ### Menu theo vai trò
