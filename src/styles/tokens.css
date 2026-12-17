@@ -1,0 +1,127 @@
+/* src/styles/tokens.css — biến thiết kế. Sáng/tối theo data-theme trên <html>.
+   Hệ màu chủ đạo: XANH LÁ (jade green), sidebar xanh lá đậm. */
+
+:root {
+  /* Nền & bề mặt */
+  --bg: #f2f6f3;
+  --surface: #ffffff;
+  --surface-2: #f6faf7;
+  --border: #e4ebe6;
+  --border-strong: #c9d6cd;
+
+  /* Chữ */
+  --text: #10231a;
+  --text-2: #4c6357;
+  --text-3: #8ea298;
+
+  /* Thương hiệu — xanh lá */
+  --brand: #0f8a4a;
+  --brand-2: #16a34a;
+  --brand-3: #0a6b39;
+  --brand-soft: #e7f6ec;
+  --brand-text: #ffffff;
+  --brand-grad: linear-gradient(135deg, #1ba757 0%, #0d8244 100%);
+  --login-bg: linear-gradient(160deg, #16a34a 0%, #0d7a42 50%, #06301d 100%);
+
+  /* Trạng thái rê chuột / được chọn — nền cam, chữ trắng */
+  --btn-hover: #ef7c1f;
+  --btn-hover-2: #ea6a0a;
+  --btn-hover-text: #ffffff;
+
+  /* Sidebar / thanh dưới (nền xanh lá đậm) */
+  --sidebar-bg: linear-gradient(180deg, #0e7a45 0%, #0a6238 55%, #074c2c 100%);
+  --sidebar-text: #ffffff;
+  --sidebar-text-2: rgba(232, 246, 238, .74);
+  --sidebar-hover: rgba(255, 255, 255, .10);
+  --sidebar-active: rgba(255, 255, 255, .18);
+  --sidebar-border: rgba(255, 255, 255, .14);
+
+  /* Trạng thái */
+  --ok: #16a34a;
+  --ok-soft: #e7f6ec;
+  --warn: #d97706;
+  --warn-soft: #fff4e5;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+  --info: #0e7490;
+  --info-soft: #e4f4f8;
+  --muted: #64748b;
+  --muted-soft: #eef2f0;
+
+  /* Màu biểu đồ — c1 là màu thương hiệu */
+  --c1: #16a34a;
+  --c2: #2563eb;
+  --c3: #f59e0b;
+  --c4: #ef4444;
+  --c5: #94a3b8;
+
+  /* Hình khối */
+  --r-sm: 8px;
+  --r: 11px;
+  --r-lg: 16px;
+  --shadow: 0 1px 2px rgba(10, 40, 25, .05), 0 2px 8px rgba(10, 40, 25, .05);
+  --shadow-lg: 0 6px 12px -4px rgba(10, 40, 25, .10), 0 18px 34px -12px rgba(10, 40, 25, .18);
+  --shadow-brand: 0 4px 14px -3px rgba(15, 138, 74, .45);
+
+  --sidebar-w: 250px;
+  --header-h: 60px;
+  --tabbar-h: 58px;
+  --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Lề an toàn cho tai thỏ / thanh vuốt khi chạy dạng PWA */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+:root[data-theme='dark'] {
+  --bg: #08130d;
+  --surface: #10201a;
+  --surface-2: #162a22;
+  --border: #23372d;
+  --border-strong: #33493d;
+
+  --text: #e6f1ea;
+  --text-2: #a6bcaf;
+  --text-3: #6d8579;
+
+  --brand: #4ade80;
+  --brand-2: #86efac;
+  --brand-3: #22c55e;
+  --brand-soft: #10321f;
+  --brand-text: #05170e;
+  --brand-grad: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+
+  --btn-hover: #f4903a;
+  --btn-hover-2: #ef7c1f;
+  --btn-hover-text: #ffffff;
+
+  --sidebar-bg: linear-gradient(180deg, #12291d 0%, #0e2018 55%, #0a1912 100%);
+  --sidebar-text: #e6f1ea;
+  --sidebar-text-2: rgba(208, 228, 216, .66);
+  --sidebar-hover: rgba(255, 255, 255, .07);
+  --sidebar-active: rgba(74, 222, 128, .20);
+  --sidebar-border: rgba(255, 255, 255, .08);
+
+  --ok: #34d399;
+  --ok-soft: #0d2f26;
+  --warn: #fbbf24;
+  --warn-soft: #34280d;
+  --danger: #f87171;
+  --danger-soft: #3a1718;
+  --info: #22d3ee;
+  --info-soft: #0f3038;
+  --muted: #94a3b8;
+  --muted-soft: #1a2a22;
+
+  --c1: #4ade80;
+  --c2: #60a5fa;
+  --c3: #fbbf24;
+  --c4: #f87171;
+  --c5: #8ba396;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 10px 26px -6px rgba(0, 0, 0, .6);
+  --shadow-brand: 0 4px 14px -3px rgba(22, 163, 74, .5);
+}

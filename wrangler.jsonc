@@ -1,0 +1,23 @@
+/**
+ * Dieu duong so (ban mau) - chi dung cho chay thu tren may: `npm run dev:api`.
+ *
+ * Ban trien khai that chay tren Cloudflare Pages, noi voi kho GitHub:
+ *   - Build command:          npm run build
+ *   - Build output directory: dist
+ *   - Bindings (Settings > Bindings):  D1 -> DB (bat buoc),
+ *                                      R2 -> TEP (nen co), R2 -> ANH (tuy chon)
+ *   Xem HUONG-DAN-TRIEN-KHAI.md.
+ *
+ * File nay CO Y khong khai "pages_build_output_dir" va khong khai binding:
+ * nho vay Cloudflare Pages lay binding tu trang Settings cua tung du an,
+ * nguoi fork khong phai sua file nao.
+ *
+ * CSDL tu tao/cap nhat o lan goi API dau tien (worker/lib/khoi-tao.js), khoa
+ * phien SESSION_SECRET tu sinh va luu trong D1 neu khong dat bien moi truong.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "dieu-duong-so",
+	"compatibility_date": "2025-08-01",
+	"compatibility_flags": ["nodejs_compat"]
+}

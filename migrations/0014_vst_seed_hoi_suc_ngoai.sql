@@ -1,0 +1,2 @@
+-- Ban goc: du lieu phieu giam sat ve sinh tay that cua mot khoa.
+-- Ban mau de trong (giu tep de giu dung thu tu migration).

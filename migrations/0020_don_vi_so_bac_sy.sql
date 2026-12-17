@@ -1,0 +1,8 @@
+-- =====================================================================
+-- So bac sy cua tung don vi, khai trong DANH MUC (Cau hinh -> Don vi / khoa).
+--
+-- Song song voi giuong_ke_hoach: mot con so gan nhu khong doi, khai mot lan
+-- de cac bao cao / thong ke dung lai. Mac dinh 0 (chua khai).
+-- =====================================================================
+
+alter table don_vi add column so_bac_sy integer not null default 0;

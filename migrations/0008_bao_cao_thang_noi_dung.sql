@@ -1,0 +1,22 @@
+-- =====================================================================
+-- NOI DUNG BAO CAO THANG THEO MAU (khoi lam sang)
+--
+-- Bao cao thang truoc day chi luu cac chi so dang EAV (bao_cao_gia_tri) +
+-- mot o ghi chu. Mau bao cao cong tac dieu duong gui Phong DD con co nhieu
+-- phan tuong thuat va bang co cau (I. dac diem tinh hinh, II. ket qua, Bang A,
+-- tu cham C6, III/IV/V...). De form nhap giong het file Word xuat ra ma khong
+-- pha vo mo hinh chi so cu, gom TAT CA phan mau vao mot cot JSON `noi_dung`.
+--
+-- noi_dung la object JSON (luu dang text), khoa vang mat = de trong. Vi du:
+--   { "thuan_loi":"...", "kho_khan":"...",
+--     "ddt": { "ho_ten":"...", "nam_sinh":"...", ... },
+--     "bien_dong": { "tuyen_moi":1, "nghi_chuyen":0, "thai_san":0 },
+--     "muc2_1":"...", "dao_tao": { "so_lop":2, "hoc_vien_dat":30 },
+--     "muc2_4": { "ti_le_24h":95, ... },
+--     "bang_a": [ { "sl":.., "dat":.., "ty_le":.. }, ... ],
+--     "c6": [ 4, 5, 4 ],
+--     "danh_gia": { "uu_diem":"...", "ton_tai":"...", ... },
+--     "phuong_huong":"...", "kien_nghi_bgd":"...", "kien_nghi_pdd":"..." }
+-- =====================================================================
+
+alter table bao_cao_thang add column noi_dung text;

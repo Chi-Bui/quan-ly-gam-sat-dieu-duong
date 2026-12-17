@@ -1,0 +1,30 @@
+{
+  "name": "dieu-duong-so",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/tao-migrations.mjs && vite build",
+    "predev:api": "npm run build",
+    "dev:api": "wrangler pages dev dist --port 8787 --d1 DB=dieu-duong-local --r2 TEP=dieu-duong-tep --r2 ANH=dieu-duong-anh"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.56.2",
+    "bcryptjs": "^3.0.3",
+    "docx": "^8.5.0",
+    "lucide-react": "^0.445.0",
+    "mammoth": "^1.12.2",
+    "pdfjs-dist": "^6.3.289",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.8",
+    "wrangler": "^4.127.0"
+  },
+  "description": "Điều dưỡng số — hệ thống quản lý công tác điều dưỡng (bản mẫu triển khai trên Cloudflare Pages + D1 + R2)"
+}
