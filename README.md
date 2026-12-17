@@ -5,6 +5,20 @@ giám sát quy trình kỹ thuật 2 cấp, giám sát vệ sinh tay, báo cáo 
 **React + Vite** (giao diện) · **Cloudflare Pages + D1 + R2** (backend), miễn phí, không phụ
 thuộc dịch vụ ngoài nào.
 
+## 📸 Hình ảnh
+
+<sub>Dữ liệu trong ảnh là dữ liệu mẫu hư cấu ("Bệnh viện Đa khoa Minh Họa").</sub>
+
+| Tổng quan (dashboard) | Thống kê giám sát |
+|---|---|
+| ![Tổng quan](docs/images/02-tong-quan.png) | ![Thống kê giám sát](docs/images/04-thong-ke.png) |
+| **Danh sách phiếu giám sát** | **Phiếu giám sát theo bảng kiểm** |
+| ![Giám sát](docs/images/03-giam-sat.png) | ![Phiếu giám sát](docs/images/05-phieu-giam-sat.png) |
+| **Nhân sự điều dưỡng** | **Quy trình kỹ thuật & bảng kiểm** |
+| ![Nhân sự](docs/images/06-nhan-su.png) | ![Bảng kiểm](docs/images/07-bang-kiem.png) |
+| **Khởi tạo lần đầu: tạo Quản trị hệ thống** | **Giao diện điện thoại** |
+| ![Khởi tạo](docs/images/01-khoi-tao.png) | <img src="docs/images/08-dien-thoai.png" alt="Điện thoại" width="280"> |
+
 ## 🚀 Tự triển khai cho bệnh viện của bạn (miễn phí, ~15 phút)
 
 **Fork** kho này về GitHub của bạn → tạo dự án **Cloudflare Pages** nối với kho fork → gắn
