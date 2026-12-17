@@ -18,6 +18,8 @@ thuộc dịch vụ ngoài nào.
 | ![Nhân sự](docs/images/06-nhan-su.png) | ![Bảng kiểm](docs/images/07-bang-kiem.png) |
 | **Khởi tạo lần đầu: tạo Quản trị hệ thống** | **Giao diện điện thoại** |
 | ![Khởi tạo](docs/images/01-khoi-tao.png) | <img src="docs/images/08-dien-thoai.png" alt="Điện thoại" width="280"> |
+| **Soạn bảng kiểm (mục nhóm, điểm, mục quan trọng)** | **Báo cáo đào tạo liên tục, NCKH, sáng kiến…** |
+| ![Sửa bảng kiểm](docs/images/16-sua-bang-kiem.png) | ![Báo cáo](docs/images/15-bao-cao-dao-tao.png) |
 | **Tham số hệ thống: tên bệnh viện, logo (lưu Cloudflare R2)** | |
 | ![Tham số hệ thống](docs/images/14-tham-so-he-thong.png) | |
 
