@@ -18,6 +18,16 @@ thuộc dịch vụ ngoài nào.
 | ![Nhân sự](docs/images/06-nhan-su.png) | ![Bảng kiểm](docs/images/07-bang-kiem.png) |
 | **Khởi tạo lần đầu: tạo Quản trị hệ thống** | **Giao diện điện thoại** |
 | ![Khởi tạo](docs/images/01-khoi-tao.png) | <img src="docs/images/08-dien-thoai.png" alt="Điện thoại" width="280"> |
+| **Tham số hệ thống: tên bệnh viện, logo (lưu Cloudflare R2)** | |
+| ![Tham số hệ thống](docs/images/14-tham-so-he-thong.png) | |
+
+### Trên điện thoại
+
+| Đăng nhập | Trang chủ | Báo cáo |
+|---|---|---|
+| <img src="docs/images/10-dt-dang-nhap.png" alt="Đăng nhập" width="240"> | <img src="docs/images/09-dt-trang-chu.png" alt="Trang chủ" width="240"> | <img src="docs/images/11-dt-bao-cao.png" alt="Báo cáo" width="240"> |
+| **Cấu hình** | **Quy trình & bảng kiểm** | |
+| <img src="docs/images/12-dt-cau-hinh.png" alt="Cấu hình" width="240"> | <img src="docs/images/13-dt-quy-trinh.png" alt="Quy trình" width="240"> | |
 
 ## 🚀 Tự triển khai cho bệnh viện của bạn (miễn phí, ~15 phút)
 
