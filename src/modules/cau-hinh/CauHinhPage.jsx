@@ -6,9 +6,10 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Plus, Pencil, Trash2, Save, FileSpreadsheet, FileJson, Upload, AlertTriangle,
-  DownloadCloud, CheckCircle2,
+  DownloadCloud, CheckCircle2, ImageUp, RotateCcw,
 } from 'lucide-react'
-import { rpc } from '../../lib/api'
+import { rpc, taiTepLen } from '../../lib/api'
+import { LOGO } from '../../lib/constants'
 import { useAuth } from '../../auth/AuthContext'
 import { useDonVi, useCoQuan, useChiSo, useCaiDat } from '../../lib/hooks'
 import { Card, Field, Badge, Loading, ErrorBox } from '../../components/ui'
@@ -33,7 +34,6 @@ export const TABS_CAU_HINH = [
   { id: 'bao_cao', nhan: 'Cấu hình báo cáo' },
   { id: 'nguoi_dung', nhan: 'Người dùng & phân quyền' },
   { id: 'he_thong', nhan: 'Tham số hệ thống' },
-  { id: 'dong_bo', nhan: 'Đồng bộ QLCL' },
 ]
 
 const TABS = TABS_CAU_HINH
@@ -68,7 +68,6 @@ export default function CauHinhPage() {
       {tab === 'bao_cao' && <TabCauHinhBaoCao />}
       {tab === 'nguoi_dung' && <TabNguoiDung />}
       {tab === 'he_thong' && <TabHeThong />}
-      {tab === 'dong_bo' && <TabDongBo />}
     </>
   )
 }
@@ -652,6 +651,8 @@ function TabHeThong() {
         </Field>
       </div>
 
+      <ChonLogo giaTri={gt.logo_url ?? ''} onDoi={(url) => doi('logo_url', url)} />
+
       <div className="form-grid mt">
         <Field
           label="Ngưỡng đạt giám sát (%)"
@@ -828,79 +829,62 @@ function TabHeThong() {
   )
 }
 
-/* ─────────────────────────── Đồng bộ QLCL ─────────────────────────── */
+/* ─────────────────────── Logo bệnh viện ─────────────────────── */
 
-// Lấy dữ liệu giám sát từ hệ thống QLCL-v3 (Supabase) về CSDL điều dưỡng.
-// Chạy lại nhiều lần an toàn: phiếu đã nhập được bỏ qua theo id gốc bên QLCL.
-function TabDongBo() {
-  const { laAdmin } = useAuth()
-  const qc = useQueryClient()
+const KIEU_LOGO = ['image/png', 'image/jpeg', 'image/webp']
+const CO_LOGO_TOI_DA = 2 * 1024 * 1024
+
+// Tải ảnh logo lên kho R2 (tiền tố logo/), lưu đường dẫn vào cai_dat.logo_url
+// khi bấm "Lưu". Logo hiện ở trang đăng nhập, thanh menu và biểu tượng tab.
+function ChonLogo({ giaTri, onDoi }) {
   const toast = useToast()
-  const [kq, setKq] = useState(null)
+  const [dangTai, setDangTai] = useState(false)
 
-  const nhapVst = useMutation({
-    mutationFn: () => rpc('import_vst_qlcl', {}),
-    onSuccess: (r) => {
-      setKq(r)
-      qc.invalidateQueries({ queryKey: ['vst'] })
-      qc.invalidateQueries({ queryKey: ['thong_ke_vst'] })
-      qc.invalidateQueries({ queryKey: ['dashboard'] })
-      toast.ok(`Đã lấy dữ liệu vệ sinh tay: thêm ${r.da_them}, bỏ qua ${r.bo_qua}`)
-    },
-    onError: (e) => toast.loi(e),
-  })
-
-  if (!laAdmin) {
-    return (
-      <Card>
-        <div className="alert info">
-          <span>Chỉ tài khoản quản trị hệ thống mới lấy được dữ liệu từ QLCL.</span>
-        </div>
-      </Card>
-    )
+  const chon = async (e) => {
+    const tep = e.target.files?.[0]
+    e.target.value = ''
+    if (!tep) return
+    if (!KIEU_LOGO.includes(tep.type)) return toast.loi(new Error('Chỉ nhận ảnh PNG, JPG hoặc WebP'))
+    if (tep.size > CO_LOGO_TOI_DA) return toast.loi(new Error('Ảnh logo tối đa 2 MB'))
+    setDangTai(true)
+    try {
+      onDoi(await taiTepLen(tep, 'logo/'))
+      toast.ok('Đã tải logo lên — bấm "Lưu" để áp dụng')
+    } catch (er) {
+      toast.loi(er)
+    } finally {
+      setDangTai(false)
+    }
   }
 
   return (
-    <Card title="Lấy dữ liệu giám sát từ QLCL-v3">
-      <p className="small muted" style={{ marginTop: 0 }}>
-        Đọc trực tiếp dữ liệu giám sát bên hệ thống Quản lý chất lượng (QLCL-v3) rồi ghi vào cơ sở
-        dữ liệu điều dưỡng. Khoa được khớp theo mã đơn vị; cấp giám sát suy từ người giám sát (cùng
-        khoa được giám sát → cấp đơn vị, còn lại → cấp Phòng/Ban). Bấm lại nhiều lần an toàn —
-        phiếu đã lấy trước đó sẽ được bỏ qua, không tạo trùng.
-      </p>
-
-      <div className="form-sep">Giám sát tuân thủ vệ sinh tay</div>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button className="btn primary" disabled={nhapVst.isPending} onClick={() => nhapVst.mutate()}>
-          <DownloadCloud size={16} /> {nhapVst.isPending ? 'Đang lấy dữ liệu…' : 'Lấy dữ liệu vệ sinh tay'}
-        </button>
-        <span className="small muted">Nguồn: bảng gs_vst bên QLCL-v3</span>
-      </div>
-
-      {kq && (
-        <div className="alert ok mt" style={{ display: 'block' }}>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <CheckCircle2 size={16} />
-            <b>Hoàn tất</b>
-          </div>
-          <ul className="small" style={{ margin: '8px 0 0', paddingLeft: 20 }}>
-            <li>Tổng phiếu bên QLCL: <b>{kq.tong_qlcl}</b></li>
-            <li>Thêm mới: <b>{kq.da_them}</b></li>
-            <li>Bỏ qua (đã nhập trước đó): <b>{kq.bo_qua}</b></li>
-            <li>Không map được khoa: <b>{kq.so_loi}</b></li>
-          </ul>
-          {kq.so_loi > 0 && (
-            <details className="small mt">
-              <summary>Xem phiếu không map được khoa ({kq.so_loi})</summary>
-              <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
-                {kq.loi.map((l) => (
-                  <li key={l.nguon_id}>{l.khoa || '(trống)'} — {l.ly_do}</li>
-                ))}
-              </ul>
-            </details>
+    <div className="mt" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+      <img
+        src={giaTri || LOGO}
+        alt="Logo bệnh viện"
+        width={72}
+        height={72}
+        style={{ borderRadius: '50%', objectFit: 'contain', background: '#fff', border: '1px solid var(--line, #e3e8e5)' }}
+      />
+      <div style={{ display: 'grid', gap: 6 }}>
+        <b>Logo bệnh viện</b>
+        <span className="small muted">
+          Ảnh vuông PNG/JPG/WebP, tối đa 2 MB (nên dùng PNG nền trong suốt, 512×512). Lưu trên kho R2 của
+          Cloudflare; hiện ở trang đăng nhập, thanh menu và biểu tượng tab trình duyệt.
+        </span>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <label className={`btn sm${dangTai ? ' disabled' : ''}`}>
+            {dangTai ? <span className="spinner" /> : <ImageUp size={15} />}
+            {dangTai ? 'Đang tải lên…' : 'Chọn ảnh logo'}
+            <input type="file" accept={KIEU_LOGO.join(',')} onChange={chon} disabled={dangTai} hidden />
+          </label>
+          {giaTri && (
+            <button type="button" className="btn sm" onClick={() => onDoi('')}>
+              <RotateCcw size={15} /> Dùng logo mặc định
+            </button>
           )}
         </div>
-      )}
-    </Card>
+      </div>
+    </div>
   )
 }

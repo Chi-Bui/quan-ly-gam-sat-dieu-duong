@@ -6,7 +6,7 @@ import {
   Menu, LogOut, Moon, Sun, KeyRound, UserCog, PanelLeft, Home, ArrowLeft,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
-import { LOGO, MENU, VAI_TRO } from '../lib/constants'
+import { MENU, VAI_TRO } from '../lib/constants'
 import DoiMatKhau from './DoiMatKhau'
 import ThongTinCaNhan from './ThongTinCaNhan'
 import { useThongTin } from '../lib/thongTin'
@@ -65,7 +65,7 @@ export default function AppLayout() {
 
       <aside className={`sidebar${moMenu ? ' open' : ''}`}>
         <div className="sidebar-brand">
-          <img className="logo" src={LOGO} width={42} height={42} alt={tt.ten_benh_vien} />
+          <img className="logo" src={tt.logo} width={42} height={42} alt={tt.ten_benh_vien} />
           <div>
             <small className="tren">Hệ thống quản lý</small>
             Điều dưỡng số
@@ -109,7 +109,7 @@ export default function AppLayout() {
           >
             <PanelLeft size={19} />
           </button>
-          <img className="header-logo logo" src={LOGO} width={34} height={34} alt="" />
+          <img className="header-logo logo" src={tt.logo} width={34} height={34} alt="" />
           <span className="spacer" />
 
           <div className="header-user">

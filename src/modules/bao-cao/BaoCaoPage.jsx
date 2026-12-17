@@ -9,7 +9,7 @@
 //   5f. Sáng kiến, cải tiến         (/bao-cao/sang-kien)
 //   5g. Báo cáo khoa học            (/bao-cao/khoa-hoc)
 //   5h. Bài báo                     (/bao-cao/bai-bao)
-import { Routes, Route, NavLink, useLocation } from 'react-router-dom'
+import { Routes, Route, NavLink, useLocation, Navigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Layers, CalendarCheck, FileSpreadsheet, GraduationCap, FlaskConical, Lightbulb, Presentation, Newspaper,
@@ -26,12 +26,14 @@ import NghienCuuKhoaHoc from './NghienCuuKhoaHoc'
 import SangKien from './SangKien'
 import BaoCaoKhoaHoc from './BaoCaoKhoaHoc'
 import BaiBao from './BaiBao'
+import { AN_BAO_CAO_NGAY_THANG } from '../../lib/tinhNang'
 
 const TAT_CA = ['admin', 'phong_dd', 'dd_truong', 'lanh_dao']
 
-export const MUC_BAO_CAO = [
+const MUC_DAY_DU = [
   {
     to: '/bao-cao/tong-hop',
+    ngayThang: true,
     nhan: 'Báo cáo tổng hợp',
     mo_ta: 'Chỉ số toàn viện theo kỳ',
     icon: Layers,
@@ -40,6 +42,7 @@ export const MUC_BAO_CAO = [
   },
   {
     to: '/bao-cao/ngay',
+    ngayThang: true,
     nhan: 'Báo cáo ngày',
     mo_ta: 'Nhân lực và người bệnh trong ngày',
     icon: CalendarCheck,
@@ -49,6 +52,7 @@ export const MUC_BAO_CAO = [
     // Trên mobile trang /bao-cao là màn hình menu (chỉ 5 thẻ), nội dung báo cáo
     // tháng nằm ở /bao-cao/thang — bấm thẻ mới mở ra.
     to: '/bao-cao/thang',
+    ngayThang: true,
     nhan: 'Báo cáo tháng',
     mo_ta: 'Đơn vị nộp, Phòng ĐD duyệt',
     icon: FileSpreadsheet,
@@ -96,6 +100,12 @@ export const MUC_BAO_CAO = [
   },
 ]
 
+/** Các loại báo cáo đang dùng (bản mẫu ẩn tổng hợp / ngày / tháng — src/lib/tinhNang.js). */
+export const MUC_BAO_CAO = MUC_DAY_DU.filter((m) => !(AN_BAO_CAO_NGAY_THANG && m.ngayThang))
+
+/** Trang mặc định của /bao-cao trên desktop. */
+const MAC_DINH = AN_BAO_CAO_NGAY_THANG ? '/bao-cao/dao-tao' : '/bao-cao/thang'
+
 const MUC = MUC_BAO_CAO
 
 export default function BaoCaoPage() {
@@ -128,7 +138,7 @@ export default function BaoCaoPage() {
               end
               className={({ isActive }) =>
                 `the-muc${
-                  isActive || (m.to === '/bao-cao/thang' && pathname === '/bao-cao') ? ' active' : ''
+                  isActive || (m.to === MAC_DINH && pathname === '/bao-cao') ? ' active' : ''
                 }${m.chiDesktop ? ' only-desktop' : ''}`
               }
             >
@@ -154,12 +164,34 @@ export default function BaoCaoPage() {
         {/* Desktop: trang /bao-cao hiện luôn danh sách báo cáo tháng dưới menu.
             Mobile: ẩn nội dung này (chỉ còn menu thẻ), bấm thẻ "Báo cáo tháng"
             để mở /bao-cao/thang. */}
-        <Route index element={<div className="only-desktop"><DanhSachBaoCao /></div>} />
-        <Route path="thang" element={<DanhSachBaoCao />} />
-        <Route path="ngay" element={<BaoCaoNgay />} />
-        <Route path="ngay/nhap/:donViId" element={<TrangNhapBaoCaoNgay />} />
-        <Route path="nhap/:donViId" element={<FormBaoCaoThang />} />
-        <Route path="tong-hop" element={<BaoCaoTongHop />} />
+        <Route
+          index
+          element={
+            <div className="only-desktop">
+              {AN_BAO_CAO_NGAY_THANG ? <DaoTaoLienTuc /> : <DanhSachBaoCao />}
+            </div>
+          }
+        />
+        {AN_BAO_CAO_NGAY_THANG ? (
+          // Báo cáo ngày / tháng / tổng hợp đang ẩn: đường dẫn cũ quay về /bao-cao
+          <Route path="thang/*" element={<Navigate to="/bao-cao" replace />} />
+        ) : (
+          <Route path="thang" element={<DanhSachBaoCao />} />
+        )}
+        {AN_BAO_CAO_NGAY_THANG ? (
+          <>
+            <Route path="ngay/*" element={<Navigate to="/bao-cao" replace />} />
+            <Route path="nhap/*" element={<Navigate to="/bao-cao" replace />} />
+            <Route path="tong-hop" element={<Navigate to="/bao-cao" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="ngay" element={<BaoCaoNgay />} />
+            <Route path="ngay/nhap/:donViId" element={<TrangNhapBaoCaoNgay />} />
+            <Route path="nhap/:donViId" element={<FormBaoCaoThang />} />
+            <Route path="tong-hop" element={<BaoCaoTongHop />} />
+          </>
+        )}
         <Route path="dao-tao" element={<DaoTaoLienTuc />} />
         <Route path="nghien-cuu" element={<NghienCuuKhoaHoc />} />
         <Route path="sang-kien" element={<SangKien />} />

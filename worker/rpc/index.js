@@ -46,7 +46,6 @@ import {
   ds_bao_cao_bai_bao, luu_bao_cao_bai_bao, xoa_bao_cao_bai_bao, dem_bao_cao_nam,
 } from './khoa-hoc.js'
 import { dashboard } from './dashboard.js'
-import { import_vst_qlcl } from './qlcl.js'
 
 export const HAM = {
   // auth
@@ -87,8 +86,6 @@ export const HAM = {
   dem_bao_cao_nam,
   // trang chủ
   dashboard,
-  // đồng bộ dữ liệu từ QLCL-v3
-  import_vst_qlcl,
 }
 
 /** Gọi được khi chưa đăng nhập. */

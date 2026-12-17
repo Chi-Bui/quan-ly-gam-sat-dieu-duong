@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { LogIn, AlertCircle, ShieldCheck } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './AuthContext'
-import { LOGO } from '../lib/constants'
 import { rpc } from '../lib/api'
 import { useThongTin, KHOA_THONG_TIN } from '../lib/thongTin'
 
@@ -55,7 +54,7 @@ export default function LoginPage() {
     <div className="login-wrap">
       <form className="login-card" onSubmit={guiForm}>
         <div className="login-logo">
-          <img src={LOGO} alt={tt.ten_benh_vien} />
+          <img src={tt.logo} alt={tt.ten_benh_vien} />
         </div>
         <p className="tren">Hệ thống quản lý</p>
         <h1>Điều dưỡng số</h1>

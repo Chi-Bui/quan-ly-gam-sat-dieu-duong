@@ -7,7 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   LayoutDashboard, Users, FileText, ClipboardCheck, BarChart3, Settings, 
   ClipboardList, Droplets, PieChart, Building2, Landmark, ListChecks, Gauge, FileCog, UserCog,
-  SlidersHorizontal, RefreshCw,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 import { MENU, VAI_TRO } from '../../lib/constants'
@@ -18,7 +18,7 @@ const ANH_BIA = '/anh-bia.svg'
 
 const ICON_CAU_HINH = {
   don_vi: Building2, co_quan: Landmark, quy_trinh: ListChecks, chi_so: Gauge,
-  bao_cao: FileCog, nguoi_dung: UserCog, he_thong: SlidersHorizontal, dong_bo: RefreshCw,
+  bao_cao: FileCog, nguoi_dung: UserCog, he_thong: SlidersHorizontal,
 }
 
 /** Thông tin hiển thị + danh sách mục con của từng module (theo đường dẫn MENU). */

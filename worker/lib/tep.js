@@ -37,7 +37,7 @@ const KIEU_CHO_PHEP = new Set([
 export const TIEN_TO_ANH = 'anh-minh-chung/'
 
 /** Tiền tố client được phép dùng — chặn ghi đè lung tung trong kho. */
-const TIEN_TO = new Set(['', 'vb-', 'avatar/', 'bai-giang/', TIEN_TO_ANH])
+const TIEN_TO = new Set(['', 'vb-', 'avatar/', 'bai-giang/', 'logo/', TIEN_TO_ANH])
 
 /** Bucket chứa một khoá — suy từ tiền tố, khỏi phải ghi thêm ở đâu nữa. */
 function kho(env, khoa) {

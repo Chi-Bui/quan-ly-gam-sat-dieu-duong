@@ -18,6 +18,7 @@ import { so, phanTram, ngay, kyHienTai } from '../../lib/format'
 import {
   CAP_GIAM_SAT, MAU_CAP_GIAM_SAT, TRINH_DO, TRANG_THAI_BAO_CAO, MAU_TRANG_THAI_BAO_CAO,
 } from '../../lib/constants'
+import { AN_BAO_CAO_NGAY_THANG } from '../../lib/tinhNang'
 
 export default function DashboardPage() {
   const { user, laDDTruong } = useAuth()
@@ -149,7 +150,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Thẻ số liệu trong kỳ (nhân lực nằm ở mục riêng bên dưới) ── */}
-      <div className="grid c4 mb">
+      <div className={`grid ${AN_BAO_CAO_NGAY_THANG ? 'c2' : 'c4'} mb`}>
         <Stat
           icon={ClipboardCheck}
           label={tatCa ? 'Tỉ lệ đạt giám sát (tất cả)' : 'Tỉ lệ đạt giám sát trong kỳ'}
@@ -157,6 +158,7 @@ export default function DashboardPage() {
           sub={`${so(gs.tong_so ?? 0)} phiếu · ngưỡng đạt ${nguong}%`}
           tone={gs.ti_le_dat >= nguong ? 'ok' : gs.ti_le_dat === null ? '' : 'warn'}
         />
+        {!AN_BAO_CAO_NGAY_THANG && (<>
         <Stat
           icon={CalendarCheck}
           label="Đơn vị đã nộp báo cáo ngày"
@@ -177,6 +179,7 @@ export default function DashboardPage() {
           sub={`Đã duyệt: ${so(bc.da_duyet ?? 0)} · Chưa nộp: ${so(bc.chua_nop ?? 0)}`}
           tone={bc.chua_nop > 0 ? 'warn' : 'ok'}
         />
+        </>)}
         <Stat
           icon={FileText}
           label={tatCa ? 'Văn bản trong kho' : 'Văn bản cập nhật trong tháng'}
@@ -264,7 +267,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Giám sát 2 cấp ── */}
-      <div className="grid c2 mb">
+      <div className={`grid ${AN_BAO_CAO_NGAY_THANG ? '' : 'c2'} mb`}>
         <Card title="Giám sát theo cấp" icon={ClipboardCheck}>
           {!gs.theo_cap?.length ? (
             <Empty text={tatCa ? 'Chưa có phiếu giám sát nào' : 'Chưa có phiếu giám sát nào trong kỳ'} />
@@ -299,6 +302,7 @@ export default function DashboardPage() {
           </p>
         </Card>
 
+        {!AN_BAO_CAO_NGAY_THANG && (
         <Card
           title={`Tình hình báo cáo tháng ${ky.thang}/${ky.nam}`}
           icon={Send}
@@ -314,6 +318,7 @@ export default function DashboardPage() {
             <Stat label="Chưa nộp" value={so(bc.chua_nop ?? 0)} tone={bc.chua_nop ? 'danger' : ''} />
           </div>
         </Card>
+        )}
       </div>
 
       {/* ── Giám sát tuân thủ vệ sinh tay ── */}
@@ -380,7 +385,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* ── Cảnh báo ── */}
-      <div className="grid c4">
+      <div className={`grid ${AN_BAO_CAO_NGAY_THANG ? 'c3' : 'c4'}`}>
         <Card title="CCHN sắp/đã hết hạn" icon={IdCard}>
           {!d.cb_cchn?.length ? (
             <Empty text="Không có cảnh báo" />
@@ -408,6 +413,7 @@ export default function DashboardPage() {
           )}
         </Card>
 
+        {!AN_BAO_CAO_NGAY_THANG && (
         <Card title="Đơn vị chưa nộp báo cáo" icon={AlertTriangle}>
           {!d.cb_chua_nop?.length ? (
             <Empty text="Tất cả đơn vị đã nộp" />
@@ -433,6 +439,7 @@ export default function DashboardPage() {
             </div>
           )}
         </Card>
+        )}
 
         <Card title="Hợp đồng · học việc · thử việc" icon={CalendarClock}>
           {!d.cb_hop_dong?.length ? (

@@ -13,10 +13,12 @@ const soAdmin = (env) =>
 
 /** CÔNG KHAI — tên bệnh viện (cho trang đăng nhập) và có cần khởi tạo không. */
 export async function thong_tin_he_thong(p, { env }) {
-  const cd = await caiDatNhieu(env, ['ten_benh_vien', 'ten_phong'])
+  const cd = await caiDatNhieu(env, ['ten_benh_vien', 'ten_phong', 'logo_url'])
   return {
     ten_benh_vien: cd.ten_benh_vien || 'Bệnh viện',
     ten_phong: cd.ten_phong || 'Phòng Điều dưỡng',
+    // Logo tải lên ở Cấu hình > Tham số hệ thống (lưu R2); trống = logo mặc định
+    logo_url: cd.logo_url || '',
     can_khoi_tao: Number(await soAdmin(env)) === 0,
   }
 }
