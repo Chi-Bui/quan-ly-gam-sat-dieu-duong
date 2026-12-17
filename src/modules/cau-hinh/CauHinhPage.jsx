@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { rpc, taiTepLen } from '../../lib/api'
 import { LOGO } from '../../lib/constants'
+import { AN_BAO_CAO_NGAY_THANG } from '../../lib/tinhNang'
 import { useAuth } from '../../auth/AuthContext'
 import { useDonVi, useCoQuan, useChiSo, useCaiDat } from '../../lib/hooks'
 import { Card, Field, Badge, Loading, ErrorBox } from '../../components/ui'
@@ -30,11 +31,11 @@ export const TABS_CAU_HINH = [
   { id: 'don_vi', nhan: 'Đơn vị / khoa' },
   { id: 'co_quan', nhan: 'Cơ quan ban hành' },
   { id: 'quy_trinh', nhan: 'Quy trình & bảng kiểm' },
-  { id: 'chi_so', nhan: 'Chỉ số báo cáo' },
-  { id: 'bao_cao', nhan: 'Cấu hình báo cáo' },
+  { id: 'chi_so', nhan: 'Chỉ số báo cáo', baoCao: true },
+  { id: 'bao_cao', nhan: 'Cấu hình báo cáo', baoCao: true },
   { id: 'nguoi_dung', nhan: 'Người dùng & phân quyền' },
   { id: 'he_thong', nhan: 'Tham số hệ thống' },
-]
+].filter((t) => !(AN_BAO_CAO_NGAY_THANG && t.baoCao)) // ẩn khi tắt báo cáo ngày/tháng (src/lib/tinhNang.js)
 
 const TABS = TABS_CAU_HINH
 
@@ -64,8 +65,8 @@ export default function CauHinhPage() {
       {tab === 'don_vi' && <TabDonVi />}
       {tab === 'co_quan' && <TabCoQuan />}
       {tab === 'quy_trinh' && <TabQuyTrinh />}
-      {tab === 'chi_so' && <TabChiSo />}
-      {tab === 'bao_cao' && <TabCauHinhBaoCao />}
+      {tab === 'chi_so' && !AN_BAO_CAO_NGAY_THANG && <TabChiSo />}
+      {tab === 'bao_cao' && !AN_BAO_CAO_NGAY_THANG && <TabCauHinhBaoCao />}
       {tab === 'nguoi_dung' && <TabNguoiDung />}
       {tab === 'he_thong' && <TabHeThong />}
     </>
@@ -678,6 +679,8 @@ function TabHeThong() {
         </Field>
       </div>
 
+      {/* Hạn nộp / quy định báo cáo ngày–tháng: ẩn khi tắt các báo cáo này */}
+      {!AN_BAO_CAO_NGAY_THANG && (<>
       <span className="form-sep mt">Hạn nộp báo cáo tháng</span>
       <div className="form-grid">
         <Field label="Nhận báo cáo từ ngày" hint="Ngày của tháng kế tiếp kỳ báo cáo">
@@ -789,6 +792,8 @@ function TabHeThong() {
           }
         />
       </Field>
+
+      </>)}
 
       <span className="form-sep mt">Cảnh báo mốc thời gian nhân sự</span>
       <div className="form-grid">
