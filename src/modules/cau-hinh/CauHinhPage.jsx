@@ -75,7 +75,16 @@ export default function CauHinhPage() {
 
 /* ─────────────────────────── Đơn vị / khoa ─────────────────────────── */
 
-const RONG_DV = { ma: '', ten: '', khoi: '', giuong_ke_hoach: 0, so_bac_sy: 0, ghi_chu: '', active: true }
+const RONG_DV = {
+  ma: '',
+  ten: '',
+  khoi: '',
+  giuong_ke_hoach: 0,
+  so_bac_sy: 0,
+  so_dieu_duong: 0,
+  ghi_chu: '',
+  active: true,
+}
 
 function TabDonVi() {
   const { user, laAdmin } = useAuth()
@@ -108,6 +117,7 @@ function TabDonVi() {
         p_khoi: f.khoi || null,
         p_giuong_ke_hoach: Number(f.giuong_ke_hoach) || 0,
         p_so_bac_sy: Number(f.so_bac_sy) || 0,
+        p_so_dieu_duong: Number(f.so_dieu_duong) || 0,
         p_ghi_chu: f.ghi_chu || null,
         p_active: f.active,
       }),
@@ -147,6 +157,13 @@ function TabDonVi() {
       width: 80,
       render: (r) => (Number(r.so_bac_sy) > 0 ? so(r.so_bac_sy) : '—'),
     },
+    {
+  key: 'so_dieu_duong',
+  nhan: 'Điều dưỡng',
+  num: true,
+  width: 100,
+  render: (r) => (Number(r.so_dieu_duong) > 0 ? so(r.so_dieu_duong) : '—'),
+},
     { key: 'ghi_chu', nhan: 'Ghi chú', anDesktop: true },
     {
       key: 'active',
@@ -252,6 +269,15 @@ function TabDonVi() {
                 onChange={(e) => setForm({ ...form, so_bac_sy: e.target.value })}
               />
             </Field>
+            <Field label="Số điều dưỡng" hint="Số điều dưỡng biên chế của khoa">
+  <input
+    type="number"
+    min="0"
+    className="input"
+    value={form.so_dieu_duong ?? 0}
+    onChange={(e) => setForm({ ...form, so_dieu_duong: e.target.value })}
+  />
+</Field>
             <Field label="Tên đơn vị" required full>
               <input className="input" value={form.ten} onChange={(e) => setForm({ ...form, ten: e.target.value })} />
             </Field>
