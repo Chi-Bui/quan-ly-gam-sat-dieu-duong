@@ -12,6 +12,7 @@ export const NHAN_COT = {
   khoi: 'Khối',
   giuong_ke_hoach: 'Số giường kế hoạch',
   so_bac_sy: 'Số bác sỹ',
+  so_dieu_duong: 'Số điều dưỡng',
   ghi_chu: 'Ghi chú',
   active: 'Trạng thái',
 }
@@ -23,6 +24,7 @@ export const dongXuat = (r) => ({
   [NHAN_COT.khoi]: KHOI_DON_VI[r.khoi] || r.khoi || '',
   [NHAN_COT.giuong_ke_hoach]: Number(r.giuong_ke_hoach) || 0,
   [NHAN_COT.so_bac_sy]: Number(r.so_bac_sy) || 0,
+  [NHAN_COT.so_dieu_duong]: Number(r.so_dieu_duong) || 0,
   [NHAN_COT.ghi_chu]: r.ghi_chu ?? '',
   [NHAN_COT.active]: r.active ? 'Đang dùng' : 'Đã ẩn',
 })
@@ -31,7 +33,16 @@ export const dongXuat = (r) => ({
 export async function xuatDonViExcel(rows, tenFile = `danh-muc-don-vi-${isoNgay()}.xlsx`) {
   const XLSX = await import('xlsx')
   const ws = XLSX.utils.json_to_sheet(rows.map(dongXuat))
-  ws['!cols'] = [{ wch: 10 }, { wch: 42 }, { wch: 16 }, { wch: 18 }, { wch: 12 }, { wch: 30 }, { wch: 12 }]
+  ws['!cols'] = [
+  { wch: 10 },
+  { wch: 42 },
+  { wch: 16 },
+  { wch: 18 },
+  { wch: 12 },
+  { wch: 14 },
+  { wch: 30 },
+  { wch: 12 },
+]
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Don vi')
   XLSX.writeFile(wb, tenFile)
@@ -45,6 +56,7 @@ export function xuatDonViJson(rows) {
     khoi: r.khoi || null,
     giuong_ke_hoach: Number(r.giuong_ke_hoach) || 0,
     so_bac_sy: Number(r.so_bac_sy) || 0,
+    so_dieu_duong: Number(r.so_dieu_duong) || 0,
     ghi_chu: r.ghi_chu || null,
     active: Boolean(r.active),
   }))
@@ -84,6 +96,9 @@ const MAP_COT = {
   'bac sy': 'so_bac_sy',
   'bac si': 'so_bac_sy',
   so_bac_sy: 'so_bac_sy',
+  'so dieu duong': 'so_dieu_duong',
+'dieu duong': 'so_dieu_duong',
+so_dieu_duong: 'so_dieu_duong',
   'ghi chu': 'ghi_chu',
   ghi_chu: 'ghi_chu',
   'trang thai': 'active',
@@ -124,9 +139,8 @@ export function chuanGiuong(v) {
 }
 
 /**
- * Một bản ghi thô (Excel hoặc JSON) -> { ma, ten, khoi, giuong_ke_hoach,
- * ghi_chu, active }. Khối không nhận ra được trả về dạng '?<giá trị gốc>' để
- * bước kiểm tra bắt lỗi.
+ * Một bản ghi thô (Excel hoặc JSON) -> dữ liệu đơn vị đã chuẩn hóa.
+ * Khối không nhận ra được trả về dạng '?<giá trị gốc>' để bước kiểm tra bắt lỗi.
  */
 export function chuanDong(raw) {
   const o = {}
@@ -144,6 +158,7 @@ export function chuanDong(raw) {
     khoi: khoiTho ? MAP_KHOI[boDau(khoiTho)] ?? `?${khoiTho}` : '',
     giuong_ke_hoach: chuanGiuong(o.giuong_ke_hoach),
     so_bac_sy: chuanGiuong(o.so_bac_sy),
+    so_dieu_duong: chuanGiuong(o.so_dieu_duong),
     ghi_chu: nfc(o.ghi_chu),
     active: chuanActive(o.active),
   }
