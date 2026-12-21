@@ -35,20 +35,31 @@ export async function luu_don_vi(p, { env, actor }) {
   if (id === null) {
     const meta = await chay(
       env,
-      `insert into don_vi (ma, ten, khoi, ghi_chu, active, giuong_ke_hoach, so_bac_sy, bc_ngay)
-       values (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `insert into don_vi (
+        ma, ten, khoi, ghi_chu, active,
+        giuong_ke_hoach, so_bac_sy, so_dieu_duong, bc_ngay
+      )
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ma, ten, chuoi(p.p_khoi), chuoi(p.p_ghi_chu), bat(p.p_active),
-      nguyenDuong(p.p_giuong_ke_hoach), nguyenDuong(p.p_so_bac_sy), bcNgayMacDinh(chuoi(p.p_khoi)),
+      nguyenDuong(p.p_giuong_ke_hoach),
+      nguyenDuong(p.p_so_bac_sy),
+      nguyenDuong(p.p_so_dieu_duong),
+      bcNgayMacDinh(chuoi(p.p_khoi)),
     )
     return meta.last_row_id
   }
+
   await chay(
     env,
     `update don_vi
-        set ma = ?, ten = ?, khoi = ?, ghi_chu = ?, active = ?, giuong_ke_hoach = ?, so_bac_sy = ?
+        set ma = ?, ten = ?, khoi = ?, ghi_chu = ?, active = ?,
+            giuong_ke_hoach = ?, so_bac_sy = ?, so_dieu_duong = ?
       where id = ?`,
     ma, ten, chuoi(p.p_khoi), chuoi(p.p_ghi_chu), bat(p.p_active),
-    nguyenDuong(p.p_giuong_ke_hoach), nguyenDuong(p.p_so_bac_sy), id,
+    nguyenDuong(p.p_giuong_ke_hoach),
+    nguyenDuong(p.p_so_bac_sy),
+    nguyenDuong(p.p_so_dieu_duong),
+    id,
   )
   return id
 }
@@ -107,35 +118,45 @@ export async function import_don_vi(p, { env, actor }) {
       }
 
       const cu = await dongDau(
-        env, 'select id, active, giuong_ke_hoach, so_bac_sy from don_vi where upper(ma) = ?', ma,
+        env,
+        `select id, active, giuong_ke_hoach, so_bac_sy, so_dieu_duong
+           from don_vi where upper(ma) = ?`,
+        ma,
       )
-      // Cột giường vắng mặt trong file thì giữ nguyên số đang có, không xoá về 0
+
       const coGiuong = r.giuong_ke_hoach !== undefined && r.giuong_ke_hoach !== null
         && String(r.giuong_ke_hoach) !== ''
-      // Cột số bác sỹ cũng vậy: thiếu trong file thì không đụng tới số đang có
       const coBacSy = r.so_bac_sy !== undefined && r.so_bac_sy !== null
         && String(r.so_bac_sy) !== ''
+      const coDieuDuong = r.so_dieu_duong !== undefined && r.so_dieu_duong !== null
+        && String(r.so_dieu_duong) !== ''
 
       if (!cu) {
         await chay(
           env,
-          `insert into don_vi (ma, ten, khoi, ghi_chu, active, giuong_ke_hoach, so_bac_sy, bc_ngay)
-           values (?, ?, ?, ?, ?, ?, ?, ?)`,
+          `insert into don_vi (
+            ma, ten, khoi, ghi_chu, active,
+            giuong_ke_hoach, so_bac_sy, so_dieu_duong, bc_ngay
+          ) values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           ma, ten, khoi, ghiChu, bat(r.active),
           coGiuong ? nguyenDuong(r.giuong_ke_hoach) : 0,
-          coBacSy ? nguyenDuong(r.so_bac_sy) : 0, bcNgayMacDinh(khoi),
+          coBacSy ? nguyenDuong(r.so_bac_sy) : 0,
+          coDieuDuong ? nguyenDuong(r.so_dieu_duong) : 0,
+          bcNgayMacDinh(khoi),
         )
         them++
       } else {
         await chay(
           env,
           `update don_vi
-              set ten = ?, khoi = ?, ghi_chu = ?, active = ?, giuong_ke_hoach = ?, so_bac_sy = ?
+              set ten = ?, khoi = ?, ghi_chu = ?, active = ?,
+                  giuong_ke_hoach = ?, so_bac_sy = ?, so_dieu_duong = ?
             where id = ?`,
           ten, khoi, ghiChu,
           r.active === undefined || r.active === null ? cu.active : (r.active ? 1 : 0),
           coGiuong ? nguyenDuong(r.giuong_ke_hoach) : cu.giuong_ke_hoach,
           coBacSy ? nguyenDuong(r.so_bac_sy) : cu.so_bac_sy,
+          coDieuDuong ? nguyenDuong(r.so_dieu_duong) : cu.so_dieu_duong,
           cu.id,
         )
         capNhat++
