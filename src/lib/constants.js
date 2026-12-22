@@ -55,6 +55,7 @@ export const TRINH_DO = {
 /** Trình độ chuyên môn khai trên tài khoản người dùng (điền báo cáo tháng). */
 export const TRINH_DO_ND = ['Thạc sỹ', 'Đại học', 'Cao đẳng']
 
+
 export const CHUC_DANH = {
   DD: 'Điều dưỡng viên',
   DDT: 'Điều dưỡng trưởng',
@@ -67,7 +68,17 @@ export const CHUC_DANH = {
   TL: 'Trợ lý',
   TP: 'Trưởng phòng',
   BS: 'Bác sỹ',
+
+  // Chức danh bổ sung
+  DD_NHA: 'Điều dưỡng nha',
+  DD_GM: 'Điều dưỡng gây mê',
+  DD_DC: 'Điều dưỡng dụng cụ',
+  DD_PHO_KHOA: 'Điều dưỡng phó khoa',
+  NV_THANH_TRUNG: 'Nhân viên thanh trùng',
+  NV_DO_VAI: 'Nhân viên đồ vải',
+  DD_GS: 'Điều dưỡng giám sát',
 }
+
 
 /** Mã chức danh cũ, giữ lại để hồ sơ lưu trước đây vẫn hiện đúng nhãn. */
 export const CHUC_DANH_CU = {
