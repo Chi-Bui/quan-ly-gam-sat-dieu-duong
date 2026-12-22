@@ -61,10 +61,7 @@ export const CHUC_DANH = {
   DDT: 'Điều dưỡng trưởng',
   KTV: 'Kỹ thuật viên',
   KTVT: 'Kỹ thuật viên trưởng',
-  HS: 'Hộ sinh',
-  HST: 'Hộ sinh trưởng',
   YS: 'Y sĩ',
-  HCT: 'Hành chính trưởng',
   TL: 'Trợ lý',
   TP: 'Trưởng phòng',
   BS: 'Bác sỹ',
@@ -73,10 +70,13 @@ export const CHUC_DANH = {
   DD_NHA: 'Điều dưỡng nha',
   DD_GM: 'Điều dưỡng gây mê',
   DD_DC: 'Điều dưỡng dụng cụ',
+  DD_HP:  'Điều dưỡng hậu phẫu',
   DD_PHO_KHOA: 'Điều dưỡng phó khoa',
   NV_THANH_TRUNG: 'Nhân viên thanh trùng',
   NV_DO_VAI: 'Nhân viên đồ vải',
   DD_GS: 'Điều dưỡng giám sát',
+  DD_TN: 'Điều dưỡng trưởng nhóm',
+  HL: 'Hộ lý',
 }
 
 
