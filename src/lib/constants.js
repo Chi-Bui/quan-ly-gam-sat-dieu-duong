@@ -49,13 +49,14 @@ export const TRINH_DO = {
   TC: 'Trung cấp',
   CD: 'Cao đẳng',
   DH: 'Đại học',
-  SDH: 'Sau đại học',
+  THS: 'Thạc sỹ',
+  CK: 'CK1',
   THPT: 'THPT',
   KHAC: 'Khác',
 }
 
 /** Trình độ chuyên môn khai trên tài khoản người dùng (điền báo cáo tháng). */
-export const TRINH_DO_ND = ['Thạc sỹ', 'Đại học', 'Cao đẳng', 'THPT', 'Khác']
+export const TRINH_DO_ND = ['Thạc sỹ', 'CK1', 'Đại học', 'Cao đẳng', 'THPT', 'Khác']
 
 
 export const CHUC_DANH = {
