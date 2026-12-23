@@ -15,7 +15,7 @@ import DataTable from '../../components/DataTable'
 import NhapNgay from '../../components/NhapNgay'
 import Modal, { XacNhan } from '../../components/Modal'
 import { useToast } from '../../components/ToastContext'
-import { ngay, isoNgay, thangNam } from '../../lib/format'
+import { ngay, isoNgay } from '../../lib/format'
 import {
   TRINH_DO, CHUC_DANH, nhanChucDanh, TRANG_THAI_NHAN_SU, DOI_TUONG_NHAN_SU, LOAI_NHAN_SU, tenDonVi,
 } from '../../lib/constants'
@@ -167,7 +167,7 @@ export default function NhanSuPage() {
         'Phạm vi hành nghề': r.pham_vi_hanh_nghe || '',
         'Hạn CCHN': r.han_cchn || '',
         'Số điện thoại': r.so_dien_thoai || '',
-        'Bắt đầu công tác': thangNam(r.bat_dau_cong_tac),
+        'Bắt đầu công tác': ngay(r.bat_dau_cong_tac),
         'Đối tượng': DOI_TUONG_NHAN_SU[r.doi_tuong] || '',
         Loại: LOAI_NHAN_SU[r.loai] || '',
         'Học việc từ': r.hoc_viec_tu || '',
@@ -545,7 +545,7 @@ export default function NhanSuPage() {
 function FormNhanSu({ form, donVi, khoaDonVi, onClose, onSave, dangLuu }) {
   const [f, setF] = useState(form)
   const [dangTaiAnh, setDangTaiAnh] = useState(false)
-  const [loiBDCT, setLoiBDCT] = useState('') // lỗi định dạng ô Bắt đầu công tác
+ 
   const dat = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   const laHocViec = f.loai === 'hoc_viec'
@@ -565,9 +565,9 @@ function FormNhanSu({ form, donVi, khoaDonVi, onClose, onSave, dangLuu }) {
           </button>
           <button
             className="btn primary"
-            disabled={
-              dangLuu || dangTaiAnh || Boolean(loiBDCT) || !f.ho_ten || (!khoaDonVi && !f.don_vi_id)
-            }
+           disabled={
+  dangLuu || dangTaiAnh || !f.ho_ten || (!khoaDonVi && !f.don_vi_id)
+}
             onClick={() => onSave(f)}
           >
             <Save size={16} /> {dangLuu ? 'Đang lưu…' : 'Lưu hồ sơ'}
@@ -653,16 +653,12 @@ function FormNhanSu({ form, donVi, khoaDonVi, onClose, onSave, dangLuu }) {
 
         <span className="form-sep">Công tác</span>
 
-        <Field
-          label="Bắt đầu công tác"
-          hint={loiBDCT || 'Gõ tháng/năm dạng mm/yyyy, ví dụ 06/2020'}
-        >
-          <ONhapThangNam
-            value={f.bat_dau_cong_tac}
-            onChange={(iso) => setF({ ...f, bat_dau_cong_tac: iso })}
-            onLoi={setLoiBDCT}
-          />
-        </Field>
+        <Field label="Bắt đầu công tác">
+  <NhapNgay
+    value={f.bat_dau_cong_tac || ''}
+    onChange={(v) => setF({ ...f, bat_dau_cong_tac: v })}
+  />
+</Field>
         <Field label="Đối tượng">
           <select className="select" value={f.doi_tuong || ''} onChange={dat('doi_tuong')}>
             <option value="">—</option>
@@ -741,48 +737,3 @@ function FormNhanSu({ form, donVi, khoaDonVi, onClose, onSave, dangLuu }) {
   )
 }
 
-/**
- * Ô nhập tháng/năm gõ tay theo đúng dạng mm/yyyy (kho dữ liệu lưu 'YYYY-MM-01').
- * Tự chèn dấu "/" sau 2 chữ số đầu; sai định dạng thì báo lỗi và chặn lưu, để
- * không có hồ sơ nào lọt vào với mốc công tác nhập ẩu.
- */
-function ONhapThangNam({ value, onChange, onLoi }) {
-  const [txt, setTxt] = useState(thangNam(value))
-  const [loi, setLoi] = useState(false)
-
-  const doi = (raw) => {
-    let v = raw.replace(/[^\d/]/g, '').slice(0, 7)
-    if (/^\d{3}/.test(v)) v = `${v.slice(0, 2)}/${v.slice(2).replace('/', '')}` // tự chèn "/"
-    setTxt(v)
-
-    if (v === '') {
-      setLoi(false)
-      onLoi?.('')
-      onChange('')
-      return
-    }
-    const m = v.match(/^(0[1-9]|1[0-2])\/(\d{4})$/)
-    if (m) {
-      setLoi(false)
-      onLoi?.('')
-      onChange(`${m[2]}-${m[1]}-01`)
-    } else {
-      setLoi(true)
-      onLoi?.('Sai định dạng — phải là mm/yyyy, ví dụ 06/2020')
-      onChange('') // chưa hợp lệ thì không ghi giá trị nửa vời vào hồ sơ
-    }
-  }
-
-  return (
-    <input
-      className={`input${loi ? ' loi' : ''}`}
-      inputMode="numeric"
-      placeholder="mm/yyyy"
-      maxLength={7}
-      value={txt}
-      onChange={(e) => doi(e.target.value)}
-      aria-invalid={loi}
-      aria-label="Bắt đầu công tác (mm/yyyy)"
-    />
-  )
-}
