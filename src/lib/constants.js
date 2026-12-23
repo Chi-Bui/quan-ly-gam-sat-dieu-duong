@@ -50,10 +50,12 @@ export const TRINH_DO = {
   CD: 'Cao đẳng',
   DH: 'Đại học',
   SDH: 'Sau đại học',
+  THPT: 'THPT',
+  KHAC: 'Khác',
 }
 
 /** Trình độ chuyên môn khai trên tài khoản người dùng (điền báo cáo tháng). */
-export const TRINH_DO_ND = ['Thạc sỹ', 'Đại học', 'Cao đẳng']
+export const TRINH_DO_ND = ['Thạc sỹ', 'Đại học', 'Cao đẳng', 'THPT', 'Khác']
 
 
 export const CHUC_DANH = {
@@ -62,9 +64,7 @@ export const CHUC_DANH = {
   KTV: 'Kỹ thuật viên',
   KTVT: 'Kỹ thuật viên trưởng',
   YS: 'Y sĩ',
-  TL: 'Trợ lý',
   TP: 'Trưởng phòng',
-  BS: 'Bác sỹ',
 
   // Chức danh bổ sung
   DD_NHA: 'Điều dưỡng nha',
@@ -77,6 +77,7 @@ export const CHUC_DANH = {
   DD_GS: 'Điều dưỡng giám sát',
   DD_TN: 'Điều dưỡng trưởng nhóm',
   HL: 'Hộ lý',
+  TKYK: 'Thư ký y khoa',
 }
 
 
