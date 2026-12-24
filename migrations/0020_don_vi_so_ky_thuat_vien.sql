@@ -5,4 +5,4 @@
 -- de cac bao cao / thong ke dung lai. Mac dinh 0 (chua khai).
 -- =====================================================================
 
-alter table don_vi add column so_bac_sy integer not null default 0;
+alter table don_vi add column so_ky_thuat_vien integer not null default 0;
