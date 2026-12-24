@@ -119,14 +119,14 @@ export async function import_don_vi(p, { env, actor }) {
 
       const cu = await dongDau(
         env,
-        `select id, active, giuong_ke_hoach, so_bac_sy, so_dieu_duong
+        `select id, active, giuong_ke_hoach, so_ky_thuat_vien, so_dieu_duong
            from don_vi where upper(ma) = ?`,
         ma,
       )
 
       const coGiuong = r.giuong_ke_hoach !== undefined && r.giuong_ke_hoach !== null
         && String(r.giuong_ke_hoach) !== ''
-      const coBacSy = r.so_bac_sy !== undefined && r.so_bac_sy !== null
+      const coBacSy = r.so_ky_thuat_vien !== undefined && r.so_ky_thuat_vien !== null
         && String(r.so_bac_sy) !== ''
       const coDieuDuong = r.so_dieu_duong !== undefined && r.so_dieu_duong !== null
         && String(r.so_dieu_duong) !== ''
@@ -136,11 +136,11 @@ export async function import_don_vi(p, { env, actor }) {
           env,
           `insert into don_vi (
             ma, ten, khoi, ghi_chu, active,
-            giuong_ke_hoach, so_bac_sy, so_dieu_duong, bc_ngay
+            giuong_ke_hoach, so_ky_thuat_vien, so_dieu_duong, bc_ngay
           ) values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           ma, ten, khoi, ghiChu, bat(r.active),
           coGiuong ? nguyenDuong(r.giuong_ke_hoach) : 0,
-          coBacSy ? nguyenDuong(r.so_bac_sy) : 0,
+          coBacSy ? nguyenDuong(r.so_ky_thuat_vien) : 0,
           coDieuDuong ? nguyenDuong(r.so_dieu_duong) : 0,
           bcNgayMacDinh(khoi),
         )
@@ -150,12 +150,12 @@ export async function import_don_vi(p, { env, actor }) {
           env,
           `update don_vi
               set ten = ?, khoi = ?, ghi_chu = ?, active = ?,
-                  giuong_ke_hoach = ?, so_bac_sy = ?, so_dieu_duong = ?
+                  giuong_ke_hoach = ?, so_ky_thuat_vien = ?, so_dieu_duong = ?
             where id = ?`,
           ten, khoi, ghiChu,
           r.active === undefined || r.active === null ? cu.active : (r.active ? 1 : 0),
           coGiuong ? nguyenDuong(r.giuong_ke_hoach) : cu.giuong_ke_hoach,
-          coBacSy ? nguyenDuong(r.so_bac_sy) : cu.so_bac_sy,
+          coBacSy ? nguyenDuong(r.so_ky_thuat_vien) : cu.so_ky_thuat_vien,
           coDieuDuong ? nguyenDuong(r.so_dieu_duong) : cu.so_dieu_duong,
           cu.id,
         )
