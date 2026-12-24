@@ -37,12 +37,12 @@ export async function luu_don_vi(p, { env, actor }) {
       env,
       `insert into don_vi (
         ma, ten, khoi, ghi_chu, active,
-        giuong_ke_hoach, so_bac_sy, so_dieu_duong, bc_ngay
+        giuong_ke_hoach, so_ky_thuat_vien, so_dieu_duong, bc_ngay
       )
        values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ma, ten, chuoi(p.p_khoi), chuoi(p.p_ghi_chu), bat(p.p_active),
       nguyenDuong(p.p_giuong_ke_hoach),
-      nguyenDuong(p.p_so_bac_sy),
+      nguyenDuong(p.p_so_ky_thuat_vien),
       nguyenDuong(p.p_so_dieu_duong),
       bcNgayMacDinh(chuoi(p.p_khoi)),
     )
@@ -53,11 +53,11 @@ export async function luu_don_vi(p, { env, actor }) {
     env,
     `update don_vi
         set ma = ?, ten = ?, khoi = ?, ghi_chu = ?, active = ?,
-            giuong_ke_hoach = ?, so_bac_sy = ?, so_dieu_duong = ?
+            giuong_ke_hoach = ?, so_ky_thuat_vien = ?, so_dieu_duong = ?
       where id = ?`,
     ma, ten, chuoi(p.p_khoi), chuoi(p.p_ghi_chu), bat(p.p_active),
     nguyenDuong(p.p_giuong_ke_hoach),
-    nguyenDuong(p.p_so_bac_sy),
+    nguyenDuong(p.p_so_ky_thuat_vien),
     nguyenDuong(p.p_so_dieu_duong),
     id,
   )
