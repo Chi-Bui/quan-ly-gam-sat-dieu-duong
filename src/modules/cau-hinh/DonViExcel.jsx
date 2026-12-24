@@ -67,7 +67,7 @@ export default function NhapDonVi({ open, onClose, donVi = [] }) {
         ? donVi
         : [{
             ma: 'A1', ten: 'Khoa Nội tim mạch', khoi: 'noi',
-giuong_ke_hoach: 40, so_bac_sy: 8, so_dieu_duong: 20,
+giuong_ke_hoach: 40, so_ky_thuat_vien: 8, so_dieu_duong: 20,
 ghi_chu: '', active: true,
           }],
       'mau-danh-muc-don-vi.xlsx',
@@ -168,7 +168,7 @@ ghi_chu: '', active: true,
                   <th>Tên đơn vị</th>
                   <th>Khối</th>
                   <th className="num">Giường KH</th>
-                  <th className="num">Bác sỹ</th>
+                  <th className="num">Kỹ thuật viên</th>
                   <th className="num">Điều dưỡng</th>
                   <th>Trạng thái</th>
                   <th>Kết quả</th>
@@ -193,12 +193,12 @@ ghi_chu: '', active: true,
                       )}
                     </td>
                     <td className="num">
-                      {r.so_bac_sy === undefined ? (
+                      {r.so_ky_thuat_vien === undefined ? (
                         <span className="muted" title="Không có trong file — giữ nguyên số đang có">
                           giữ nguyên
                         </span>
                       ) : (
-                        r.so_bac_sy
+                        r.so_ky_thuat_vien
                       )}
                     </td>
                     <td className="num">
@@ -233,7 +233,7 @@ ghi_chu: '', active: true,
           <FileSpreadsheet size={13} style={{ verticalAlign: -2 }} /> Excel/CSV: dòng đầu là tiêu đề,
           cần ít nhất hai cột <b>Mã</b> và <b>Tên đơn vị</b>.{' '}
           <FileJson size={13} style={{ verticalAlign: -2 }} /> JSON: mảng các object{' '}
-          <code>{'{ ma, ten, khoi, giuong_ke_hoach, so_bac_sy, so_dieu_duong, ghi_chu, active }'}</code>.
+          <code>{'{ ma, ten, khoi, giuong_ke_hoach, so_ky_thuat_vien, so_dieu_duong, ghi_chu, active }'}</code>.
         </p>
       )}
     </Modal>
