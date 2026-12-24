@@ -80,7 +80,7 @@ const RONG_DV = {
   ten: '',
   khoi: '',
   giuong_ke_hoach: 0,
-  so_bac_sy: 0,
+  so_ky_thuat_vien: 0,
   so_dieu_duong: 0,
   ghi_chu: '',
   active: true,
@@ -116,7 +116,7 @@ function TabDonVi() {
         p_ten: f.ten,
         p_khoi: f.khoi || null,
         p_giuong_ke_hoach: Number(f.giuong_ke_hoach) || 0,
-        p_so_bac_sy: Number(f.so_bac_sy) || 0,
+        p_so_ky_thuat_vien: Number(f.so_ky_thuat_vien) || 0,
         p_so_dieu_duong: Number(f.so_dieu_duong) || 0,
         p_ghi_chu: f.ghi_chu || null,
         p_active: f.active,
@@ -151,11 +151,11 @@ function TabDonVi() {
       render: (r) => (Number(r.giuong_ke_hoach) > 0 ? so(r.giuong_ke_hoach) : '—'),
     },
     {
-      key: 'so_bac_sy',
-      nhan: 'Bác sỹ',
+      key: 'so_ky_thuat_vien',
+      nhan: 'Kỹ thuật viên',
       num: true,
       width: 80,
-      render: (r) => (Number(r.so_bac_sy) > 0 ? so(r.so_bac_sy) : '—'),
+      render: (r) => (Number(r.so_ky_thuat_vien) > 0 ? so(r.so_ky_thuat_vien) : '—'),
     },
     {
   key: 'so_dieu_duong',
@@ -260,13 +260,13 @@ function TabDonVi() {
                 onChange={(e) => setForm({ ...form, giuong_ke_hoach: e.target.value })}
               />
             </Field>
-            <Field label="Số bác sỹ" hint="Số bác sỹ biên chế của khoa">
+            <Field label="Số kỹ thuật viên" hint="Số kỹ thuật viên biên chế của khoa">
               <input
                 type="number"
                 min="0"
                 className="input"
-                value={form.so_bac_sy ?? 0}
-                onChange={(e) => setForm({ ...form, so_bac_sy: e.target.value })}
+                value={form.so_ky_thuat_vien ?? 0}
+                onChange={(e) => setForm({ ...form, so_ky_thuat_vien: e.target.value })}
               />
             </Field>
             <Field label="Số điều dưỡng" hint="Số điều dưỡng biên chế của khoa">
