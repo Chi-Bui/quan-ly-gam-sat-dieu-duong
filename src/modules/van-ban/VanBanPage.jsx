@@ -22,8 +22,16 @@ import { ngay } from '../../lib/format'
 import { LOAI_VAN_BAN, LINH_VUC_VAN_BAN } from '../../lib/constants'
 
 const RONG = {
-  so_ky_hieu: '', trich_yeu: '', loai_van_ban: '', co_quan_ban_hanh_id: '',
-  ngay_ban_hanh: '', ngay_hieu_luc: '', ngay_het_hieu_luc: '', linh_vuc: '', file_url: '',
+  so_ky_hieu: '',
+  trich_yeu: '',
+  loai_van_ban: '',
+  co_quan_ban_hanh_id: '',
+  ngay_ban_hanh: '',
+  ngay_hieu_luc: '',
+  ngay_het_hieu_luc: '',
+  linh_vuc: '',
+  file_url: '',
+  url_lien_ket: '',
 }
 
 export default function VanBanPage() {
@@ -360,7 +368,30 @@ function FormVanBan({ form, coQuan, onClose, onSave, dangLuu }) {
             onChange={(v) => setF({ ...f, ngay_het_hieu_luc: v })}
           />
         </Field>
+<Field
+  label="Đường dẫn liên kết tài liệu (URL)"
+  full
+  hint="Dán liên kết văn bản từ website, ví dụ Cổng thông tin Bộ Y tế."
+>
+  <input
+    className="input"
+    type="url"
+    placeholder="https://..."
+    value={f.url_lien_ket || ''}
+    onChange={(e) => setF({ ...f, url_lien_ket: e.target.value })}
+  />
 
+  {f.url_lien_ket && (
+    <a
+      href={f.url_lien_ket}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="small"
+    >
+      Mở thử đường dẫn <ExternalLink size={12} />
+    </a>
+  )}
+</Field>
         <Field label="File đính kèm" full hint="Lưu vào kho R2 của Cloudflare, tối đa 20 MB">
           <div className="btn-row" style={{ alignItems: 'center' }}>
             <label className="btn" style={{ cursor: 'pointer' }}>
