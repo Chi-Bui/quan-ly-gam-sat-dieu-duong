@@ -30,7 +30,7 @@ export async function ds_van_ban(p, { env }) {
     env,
     `select v.id, v.so_ky_hieu, v.trich_yeu, v.loai_van_ban, v.co_quan_ban_hanh_id,
             c.ten as ten_co_quan, v.ngay_ban_hanh, v.ngay_hieu_luc, v.ngay_het_hieu_luc,
-            v.linh_vuc, v.file_url, u.ho_ten as nguoi_dang, v.created_at
+            v.linh_vuc, v.file_url, v.url_lien_ket, u.ho_ten as nguoi_dang, v.created_at
        from van_ban v
        left join co_quan_ban_hanh c on c.id = v.co_quan_ban_hanh_id
        left join nguoi_dung u on u.id = v.nguoi_dang_id
@@ -62,12 +62,12 @@ export async function luu_van_ban(p, { env, actor }) {
     const meta = await chay(
       env,
       `insert into van_ban
-         (so_ky_hieu, trich_yeu, loai_van_ban, co_quan_ban_hanh_id, ngay_ban_hanh,
-          ngay_hieu_luc, ngay_het_hieu_luc, linh_vuc, file_url, nguoi_dang_id)
-       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+   (so_ky_hieu, trich_yeu, loai_van_ban, co_quan_ban_hanh_id, ngay_ban_hanh,
+    ngay_hieu_luc, ngay_het_hieu_luc, linh_vuc, file_url, url_lien_ket, nguoi_dang_id)
+ values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       chuoi(d.so_ky_hieu), trichYeu, chuoi(d.loai_van_ban), idHoacNull(d.co_quan_ban_hanh_id),
       chuoi(d.ngay_ban_hanh), chuoi(d.ngay_hieu_luc), chuoi(d.ngay_het_hieu_luc),
-      chuoi(d.linh_vuc), chuoi(d.file_url), actor.id,
+      chuoi(d.linh_vuc), chuoi(d.file_url), chuoi(d.url_lien_ket), actor.id,
     )
     return meta.last_row_id
   }
@@ -76,13 +76,14 @@ export async function luu_van_ban(p, { env, actor }) {
   await chay(
     env,
     `update van_ban set
-       so_ky_hieu = ?, trich_yeu = ?, loai_van_ban = ?, co_quan_ban_hanh_id = ?,
-       ngay_ban_hanh = ?, ngay_hieu_luc = ?, ngay_het_hieu_luc = ?, linh_vuc = ?,
-       file_url = coalesce(?, file_url)
-     where id = ?`,
+   so_ky_hieu = ?, trich_yeu = ?, loai_van_ban = ?, co_quan_ban_hanh_id = ?,
+   ngay_ban_hanh = ?, ngay_hieu_luc = ?, ngay_het_hieu_luc = ?, linh_vuc = ?,
+   file_url = coalesce(?, file_url),
+   url_lien_ket = ?
+ where id = ?`,
     chuoi(d.so_ky_hieu), trichYeu, chuoi(d.loai_van_ban), idHoacNull(d.co_quan_ban_hanh_id),
-    chuoi(d.ngay_ban_hanh), chuoi(d.ngay_hieu_luc), chuoi(d.ngay_het_hieu_luc),
-    chuoi(d.linh_vuc), chuoi(d.file_url), id,
+chuoi(d.ngay_ban_hanh), chuoi(d.ngay_hieu_luc), chuoi(d.ngay_het_hieu_luc),
+chuoi(d.linh_vuc), chuoi(d.file_url), chuoi(d.url_lien_ket), id,
   )
   return id
 }
