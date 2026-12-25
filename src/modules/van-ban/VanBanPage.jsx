@@ -123,20 +123,45 @@ export default function VanBanPage() {
       nhan: 'Loại văn bản',
       render: (r) => LOAI_VAN_BAN[r.loai_van_ban] || r.loai_van_ban || '—',
     },
-    {
-      key: 'file_url',
-      nhan: 'Đường dẫn tài liệu',
-      sortable: false,
-      width: 150,
-      render: (r) =>
-        r.file_url ? (
-          <button className="btn sm" onClick={() => setXem(r)} title="Xem tài liệu trong ứng dụng">
-            <Eye size={15} /> Xem ({duoiFile(r.file_url).toUpperCase()})
-          </button>
-        ) : (
-          <span className="muted">Chưa có tệp</span>
-        ),
-    },
+    
+{
+  key: 'file_url',
+  nhan: 'Tài liệu / Đường link',
+  sortable: false,
+  width: 190,
+  render: (r) => (
+    <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+      {r.file_url && (
+        <button
+          className="btn sm"
+          onClick={() => setXem(r)}
+          title="Xem tài liệu trong ứng dụng"
+        >
+          <Eye size={15} />
+          Xem ({duoiFile(r.file_url).toUpperCase()})
+        </button>
+      )}
+
+      {r.url_lien_ket && (
+        <a
+          href={r.url_lien_ket}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn sm"
+          title="Mở đường link tài liệu"
+        >
+          <ExternalLink size={15} />
+          Mở link
+        </a>
+      )}
+
+      {!r.file_url && !r.url_lien_ket && (
+        <span className="muted">Chưa có tài liệu</span>
+      )}
+    </div>
+  ),
+},
+
     ...(laPhongDD
       ? [
           {
