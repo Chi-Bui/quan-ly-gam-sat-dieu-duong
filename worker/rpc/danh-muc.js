@@ -205,37 +205,104 @@ export async function xoa_co_quan(p, { env, actor }) {
 
 /* ─────────────── QUY TRÌNH KỸ THUẬT + BẢNG KIỂM ─────────────── */
 
+
 export async function luu_quy_trinh(p, { env, actor }) {
   doiVaiTro(actor, ['admin', 'phong_dd'])
+
   const id = idHoacNull(p.p_id)
   const ma = String(p.p_ma ?? '').trim().toUpperCase()
   const ten = chuoi(p.p_ten)
+
   if (!ma) throw new LoiNghiepVu('Thiếu mã quy trình')
   if (!ten) throw new LoiNghiepVu('Thiếu tên quy trình')
 
+  // Kiểm tra mã quy trình không trùng.
   const trung = await oDau(
-    env, 'select id from quy_trinh_ky_thuat where ma = ? and id is not ?', ma, id,
+    env,
+    'select id from quy_trinh_ky_thuat where ma = ? and id is not ?',
+    ma,
+    id,
   )
-  if (trung) throw new LoiNghiepVu(`Mã quy trình "${ma}" đã có`)
+
+  if (trung) {
+    throw new LoiNghiepVu(`Mã quy trình "${ma}" đã có`)
+  }
 
   const diem = n0(p.p_tong_diem_chuan) || 10
-  const kieu = p.p_kieu_danh_gia === 'ti_le_dat' ? 'ti_le_dat' : 'diem'
+  const kieu = p.p_kieu_danh_gia === 'ti_le_dat'
+    ? 'ti_le_dat'
+    : 'diem'
+
+  // Chỉ chấp nhận hai bộ phận hợp lệ.
+  // Quy trình tạo mới mặc định thuộc Phòng Điều dưỡng.
+  let boPhan = p.p_bo_phan_giam_sat
+
+  if (boPhan !== undefined && boPhan !== null && boPhan !== '') {
+    boPhan = String(boPhan).trim()
+  }
+
+  if (boPhan && !['dieu_duong', 'ksnk'].includes(boPhan)) {
+    throw new LoiNghiepVu('Bộ phận giám sát không hợp lệ')
+  }
+
   if (id === null) {
+    boPhan = boPhan || 'dieu_duong'
+
     const meta = await chay(
       env,
-      `insert into quy_trinh_ky_thuat (ma, ten, nhom, tong_diem_chuan, kieu_danh_gia, active)
-       values (?, ?, ?, ?, ?, ?)`,
-      ma, ten, chuoi(p.p_nhom), diem, kieu, bat(p.p_active),
+      `insert into quy_trinh_ky_thuat (
+        ma, ten, nhom, tong_diem_chuan,
+        kieu_danh_gia, bo_phan_giam_sat, active
+      )
+       values (?, ?, ?, ?, ?, ?, ?)`,
+      ma,
+      ten,
+      chuoi(p.p_nhom),
+      diem,
+      kieu,
+      boPhan,
+      bat(p.p_active),
     )
+
     return meta.last_row_id
   }
+
+  // Nếu giao diện cũ chưa gửi bộ phận, giữ nguyên giá trị đang có.
+  if (!boPhan) {
+    const hienTai = await oDau(
+      env,
+      'select bo_phan_giam_sat from quy_trinh_ky_thuat where id = ?',
+      id,
+    )
+
+    if (!hienTai) {
+      throw new LoiNghiepVu('Không tìm thấy quy trình')
+    }
+
+    boPhan = hienTai.bo_phan_giam_sat || 'dieu_duong'
+  }
+
   await chay(
     env,
     `update quy_trinh_ky_thuat
-        set ma = ?, ten = ?, nhom = ?, tong_diem_chuan = ?, kieu_danh_gia = ?, active = ?
+        set ma = ?,
+            ten = ?,
+            nhom = ?,
+            tong_diem_chuan = ?,
+            kieu_danh_gia = ?,
+            bo_phan_giam_sat = ?,
+            active = ?
       where id = ?`,
-    ma, ten, chuoi(p.p_nhom), diem, kieu, bat(p.p_active), id,
+    ma,
+    ten,
+    chuoi(p.p_nhom),
+    diem,
+    kieu,
+    boPhan,
+    bat(p.p_active),
+    id,
   )
+
   return id
 }
 
