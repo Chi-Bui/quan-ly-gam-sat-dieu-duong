@@ -614,7 +614,7 @@ export async function thong_ke_giam_sat(p, { env, actor }) {
        join bang_kiem_muc m on m.id = ct.bang_kiem_muc_id
      ${sql}${sql ? ' and' : 'where'} ct.dat = 0
       group by
-        q.bo_phan_giam_sat,
+        coalesce(q.bo_phan_giam_sat, 'dieu_duong'),
         m.ma_muc,
         m.noi_dung,
         q.ten
