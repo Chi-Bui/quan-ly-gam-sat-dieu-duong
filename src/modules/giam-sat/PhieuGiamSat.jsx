@@ -80,10 +80,19 @@ export default function PhieuGiamSat() {
       chu_ky: p.chu_ky || '',
       cap_giam_sat: p.cap_giam_sat || capGiamSat,
     })
-    const la = (phieuCu.chi_tiet || []).filter((m) => !m.la_nhom)
+        const la = (phieuCu.chi_tiet || []).filter(
+      (m) => !m.la_nhom && m.dat !== null && m.dat !== undefined,
+    )
+
     setCham(
       Object.fromEntries(
-        la.map((m) => [m.bang_kiem_muc_id, { dat: Boolean(m.dat), diem_dat: Number(m.diem_dat ?? 0) }]),
+        la.map((m) => [
+          m.bang_kiem_muc_id,
+          {
+            dat: Boolean(m.dat),
+            diem_dat: Number(m.diem_dat ?? 0),
+          },
+        ]),
       ),
     )
     setAnh(
@@ -112,22 +121,42 @@ export default function PhieuGiamSat() {
   const diemToiDa = theoTiLeDat ? soMucLa : Number(qtHienTai?.tong_diem_chuan ?? 10)
 
   const tinh = useMemo(() => {
-    const la = bangKiem.filter((m) => !m.la_nhom)
-    const tong = theoTiLeDat
-      ? la.filter((m) => cham[m.id]?.dat).length
-      : la.reduce((s, m) => s + Number(cham[m.id]?.diem_dat ?? 0), 0)
-    const failQuanTrong = la.some((m) => m.la_muc_quan_trong && !cham[m.id]?.dat)
-    const tiLe = diemToiDa ? (tong / diemToiDa) * 100 : 0
-    return {
-      tong,
-      tiLe,
-      dat: tiLe >= nguong && !failQuanTrong,
-      failQuanTrong,
-      soDaCham: la.filter((m) => cham[m.id] !== undefined).length,
-      soMucLa: la.length,
-      soAnh: la.reduce((s, m) => s + (anh[m.id]?.length ?? 0), 0),
-    }
-  }, [bangKiem, cham, anh, diemToiDa, nguong, theoTiLeDat])
+  const la = bangKiem.filter((m) => !m.la_nhom)
+
+  // Chỉ tính những mục đã chọn Đạt hoặc Không đạt.
+  // Không chọn nút nào = Không áp dụng.
+  const apDung = la.filter((m) => cham[m.id] !== undefined)
+
+  const tong = theoTiLeDat
+    ? apDung.filter((m) => cham[m.id].dat).length
+    : apDung.reduce(
+        (s, m) => s + Number(cham[m.id]?.diem_dat ?? 0),
+        0,
+      )
+
+  const diemToiDaApDung = theoTiLeDat
+    ? apDung.length
+    : apDung.reduce((s, m) => s + Number(m.diem_toi_da ?? 0), 0)
+
+  const failQuanTrong = apDung.some(
+    (m) => m.la_muc_quan_trong && !cham[m.id].dat,
+  )
+
+  const tiLe = diemToiDaApDung
+    ? (tong / diemToiDaApDung) * 100
+    : 0
+
+  return {
+    tong,
+    tiLe,
+    dat: diemToiDaApDung > 0 && tiLe >= nguong && !failQuanTrong,
+    failQuanTrong,
+    soDaCham: apDung.length,
+    soMucLa: la.length,
+    soAnh: la.reduce((s, m) => s + (anh[m.id]?.length ?? 0), 0),
+    diemToiDaApDung,
+  }
+}, [bangKiem, cham, anh, nguong, theoTiLeDat])
 
   const luuMut = useMutation({
     mutationFn: () =>
@@ -145,12 +174,16 @@ export default function PhieuGiamSat() {
           chu_ky: h.chu_ky || '',
           cap_giam_sat: h.cap_giam_sat,
         },
-        p_chi_tiet: bangKiem
+               p_chi_tiet: bangKiem
           .filter((m) => !m.la_nhom)
           .map((m) => ({
             bang_kiem_muc_id: m.id,
-            diem_dat: Number(cham[m.id]?.diem_dat ?? 0),
-            dat: Boolean(cham[m.id]?.dat),
+            diem_dat: cham[m.id] === undefined
+              ? null
+              : Number(cham[m.id]?.diem_dat ?? 0),
+            dat: cham[m.id] === undefined
+              ? null
+              : cham[m.id].dat,
             ghi_chu: null,
             anh_minh_chung: anh[m.id] || [],
           })),
@@ -191,11 +224,29 @@ export default function PhieuGiamSat() {
   // AnhMinhChung trả về hàm cập nhật để hai lần chọn ảnh liên tiếp không đè nhau
   const doiAnh = (m, capNhat) => setAnh((s) => ({ ...s, [m.id]: capNhat(s[m.id] || []) }))
 
+    // 3 trạng thái:
+  // true  = Đạt
+  // false = Không đạt
+  // không có thuộc tính trong cham = Không áp dụng
   const tick = (m, dat) =>
-    setCham((s) => ({
-      ...s,
-      [m.id]: { dat, diem_dat: dat ? Number(m.diem_toi_da) : 0 },
-    }))
+    setCham((s) => {
+      const hienTai = s[m.id]
+
+      // Bấm lại đúng nút đang chọn thì bỏ chọn -> Không áp dụng
+      if (hienTai && hienTai.dat === dat) {
+        const moi = { ...s }
+        delete moi[m.id]
+        return moi
+      }
+
+      return {
+        ...s,
+        [m.id]: {
+          dat,
+          diem_dat: dat ? Number(m.diem_toi_da) : 0,
+        },
+      }
+    })
 
   const doiDiem = (m, v) => {
     const d = Math.max(0, Math.min(Number(m.diem_toi_da), Number(String(v).replace(',', '.')) || 0))
@@ -459,8 +510,8 @@ export default function PhieuGiamSat() {
             <div>
               <div className="small muted">{theoTiLeDat ? 'Số mục đạt' : 'Tổng điểm'}</div>
               <div className="big">
-                {diem(tinh.tong)} <span className="muted small">/ {diem(diemToiDa)}</span>
-              </div>
+  {diem(tinh.tong)} <span className="muted small">/ {diem(tinh.diemToiDaApDung)}</span>
+</div>
             </div>
             <div>
               <div className="small muted">{theoTiLeDat ? 'Kết quả' : 'Tỉ lệ'}</div>
