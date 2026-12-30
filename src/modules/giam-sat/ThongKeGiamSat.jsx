@@ -33,8 +33,13 @@ export default function ThongKeGiamSat() {
   const [loai, setLoai] = useState('quy_trinh')
   const laVST = loai === 'co_hoi_vst'
   const dauNam = `${new Date().getFullYear()}-01-01`
-  const [loc, setLoc] = useState({ tu: dauNam, den: isoNgay(), don_vi: '', cap: '' })
-
+  const [loc, setLoc] = useState({
+  tu: dauNam,
+  den: isoNgay(),
+  don_vi: '',
+  cap: '',
+  quy_trinh_id: '',
+})
   const { data, isPending: isLoading, error } = useQuery({
     queryKey: [laVST ? 'thong_ke_vst' : 'thong_ke_gs', user.id, loc],
     queryFn: () =>
@@ -51,6 +56,7 @@ export default function ThongKeGiamSat() {
             p_den: loc.den || null,
             p_don_vi_id: loc.don_vi ? Number(loc.don_vi) : null,
             p_cap: loc.cap || null,
+          p_quy_trinh_id: loc.quy_trinh_id ? Number(loc.quy_trinh_id) : null,
           }),
   })
 
@@ -94,7 +100,7 @@ export default function ThongKeGiamSat() {
       return
     }
 
-    sheet(
+        sheet(
       'Theo cap',
       data.theo_cap?.map((r) => ({
         'Cấp giám sát': CAP_GIAM_SAT[r.cap_giam_sat],
@@ -104,6 +110,7 @@ export default function ThongKeGiamSat() {
         'Điểm TB (%)': r.diem_tb,
       })),
     )
+
     sheet(
       'Theo quy trinh',
       data.theo_quy_trinh?.map((r) => ({
@@ -114,11 +121,13 @@ export default function ThongKeGiamSat() {
         'Điểm TB (%)': r.diem_tb,
       })),
     )
+
     sheet(
       'Theo don vi',
       data.theo_don_vi?.map((r) => ({
         'Đơn vị': r.ten,
         'Số phiếu': r.so_phieu,
+        'Số phiếu đạt': r.so_dat,
         'Tỉ lệ đạt (%)': r.ti_le_dat,
         'Điểm TB (%)': r.diem_tb,
       })),
@@ -200,6 +209,23 @@ export default function ThongKeGiamSat() {
             ]}
           />
         </Field>
+                {!laVST && (
+          <Field label="Quy trình kỹ thuật">
+            <ChonTimKiem
+              value={loc.quy_trinh_id}
+              onChange={(v) => setLoc({ ...loc, quy_trinh_id: v })}
+              placeholder="Tất cả quy trình"
+              style={{ minWidth: 250 }}
+              options={[
+                { value: '', label: 'Tất cả quy trình' },
+                ...(data?.danh_sach_quy_trinh || []).map((q) => ({
+                  value: String(q.id),
+                  label: `${q.ma ? q.ma + ' - ' : ''}${q.ten}`,
+                })),
+              ]}
+            />
+          </Field>
+        )}
       </div>
 
       <ErrorBox error={error} />
@@ -284,7 +310,7 @@ export default function ThongKeGiamSat() {
             </Card>
           </div>
 
-          <div className="grid c2">
+                    <div className="grid c2">
             <Card title="Theo đơn vị" tight>
               <table className="tbl">
                 <thead>
@@ -307,7 +333,6 @@ export default function ThongKeGiamSat() {
                 </tbody>
               </table>
             </Card>
-
             <Card title="Theo đối tượng" tight>
               <table className="tbl">
                 <thead>
@@ -433,29 +458,36 @@ export default function ThongKeGiamSat() {
               </table>
             </Card>
 
-            <Card title="Theo đơn vị" tight>
-              <table className="tbl">
-                <thead>
-                  <tr>
-                    <th>Đơn vị</th>
-                    <th className="num">Phiếu</th>
-                    <th style={{ width: 150 }}>Tỉ lệ đạt</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.theo_don_vi.map((d, i) => (
-                    <tr key={i}>
-                      <td className="small">{d.ten}</td>
-                      <td className="num">{so(d.so_phieu)}</td>
-                      <td>
-                        <TiLeBar value={d.ti_le_dat} nguong={nguong} />
-                      </td>
+                       <Card
+              title={loc.quy_trinh_id ? 'Kết quả quy trình theo đơn vị' : 'Theo đơn vị'}
+              tight
+            >
+              <div className="table-wrap">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>Đơn vị</th>
+                      <th className="num">Số phiếu</th>
+                      <th className="num">Số phiếu đạt</th>
+                      <th style={{ width: 150 }}>Tỉ lệ đạt</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {data.theo_don_vi.map((d, i) => (
+                      <tr key={i}>
+                        <td className="small">{d.ten}</td>
+                        <td className="num">{so(d.so_phieu)}</td>
+                        <td className="num">{so(d.so_dat)}</td>
+                        <td>
+                          <TiLeBar value={d.ti_le_dat} nguong={nguong} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
-          </div>
+                        </div>
         </>
       )}
     </>
