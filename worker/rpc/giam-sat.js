@@ -577,16 +577,19 @@ export async function thong_ke_giam_sat(p, { env, actor }) {
     ...tham,
   )
 
-  const theoQuyTrinh = await tatCa(
+    const theoQuyTrinh = await tatCa(
     env,
     `select
-        q.bo_phan_giam_sat,
+        coalesce(q.bo_phan_giam_sat, 'dieu_duong') as bo_phan_giam_sat,
         q.ma,
         q.ten,
         ${DEM}
        ${NGUON}
        ${sql}
-       group by q.bo_phan_giam_sat, q.ma, q.ten`,
+       group by
+        coalesce(q.bo_phan_giam_sat, 'dieu_duong'),
+        q.ma,
+        q.ten`,
     ...tham,
   )
 
