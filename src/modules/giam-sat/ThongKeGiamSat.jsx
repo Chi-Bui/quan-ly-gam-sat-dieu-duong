@@ -71,7 +71,7 @@ export default function ThongKeGiamSat() {
         'Theo cap',
         data.theo_cap?.map((r) => ({
           'Cấp giám sát': CAP_GIAM_SAT[r.cap_giam_sat],
-          'Số phiếu': r.so_phieu,
+          'Tổng số phiếu': r.so_phieu,
           'Cơ hội': r.co_hoi,
           'Đạt': r.dat,
           'Tỉ lệ tuân thủ (%)': r.ti_le_tuan_thu,
@@ -90,7 +90,7 @@ export default function ThongKeGiamSat() {
         'Theo don vi',
         data.theo_don_vi?.map((r) => ({
           'Đơn vị': r.ten,
-          'Số phiếu': r.so_phieu,
+          'Tổng số phiếu': r.so_phieu,
           'Cơ hội': r.co_hoi,
           'Đạt': r.dat,
           'Tỉ lệ tuân thủ (%)': r.ti_le_tuan_thu,
@@ -104,7 +104,7 @@ export default function ThongKeGiamSat() {
       'Theo cap',
       data.theo_cap?.map((r) => ({
         'Cấp giám sát': CAP_GIAM_SAT[r.cap_giam_sat],
-        'Số phiếu': r.so_phieu,
+        'Tổng số phiếu': r.so_phieu,
         'Số đạt': r.so_dat,
         'Tỉ lệ đạt (%)': r.ti_le_dat,
         'Điểm TB (%)': r.diem_tb,
@@ -116,7 +116,7 @@ export default function ThongKeGiamSat() {
       data.theo_quy_trinh?.map((r) => ({
         Mã: r.ma,
         'Quy trình': r.ten,
-        'Số phiếu': r.so_phieu,
+        'Tổng số phiếu': r.so_phieu,
         'Số phiếu đạt': r.so_dat,
         'Tỉ lệ đạt (%)': r.ti_le_dat,
         'Điểm TB (%)': r.diem_tb,
@@ -127,7 +127,7 @@ export default function ThongKeGiamSat() {
       'Theo don vi',
       data.theo_don_vi?.map((r) => ({
         'Đơn vị': r.ten,
-        'Số phiếu': r.so_phieu,
+        'Tổng số phiếu': r.so_phieu,
         'Số phiếu đạt': r.so_dat,
         'Tỉ lệ đạt (%)': r.ti_le_dat,
         'Điểm TB (%)': r.diem_tb,
@@ -317,7 +317,7 @@ export default function ThongKeGiamSat() {
                 <thead>
                   <tr>
                     <th>Đơn vị</th>
-                    <th className="num">Phiếu</th>
+                    <th className="num">Tổng số phiếu</th>
                     <th style={{ width: 150 }}>Tỉ lệ tuân thủ</th>
                   </tr>
                 </thead>
@@ -377,7 +377,7 @@ export default function ThongKeGiamSat() {
                 <thead>
                   <tr>
                     <th>Cấp</th>
-                    <th className="num">Phiếu</th>
+                    <th className="num">Tổng số phiếu</th>
                     <th className="num">Đạt</th>
                     <th style={{ width: '40%' }}>Tỉ lệ đạt</th>
                   </tr>
@@ -438,7 +438,7 @@ export default function ThongKeGiamSat() {
                 <thead>
                   <tr>
                     <th>Quy trình</th>
-                    <th className="num">Phiếu</th>
+                    <th className="num">Tổng số phiếu</th>
                     <th style={{ width: 150 }}>Tỉ lệ đạt</th>
                   </tr>
                 </thead>
@@ -468,7 +468,7 @@ export default function ThongKeGiamSat() {
                   <thead>
                     <tr>
                       <th>Đơn vị</th>
-                      <th className="num">Số phiếu</th>
+                      <th className="num">Tổng số phiếu</th>
                       <th className="num">Số phiếu đạt</th>
                       <th style={{ width: 150 }}>Tỉ lệ đạt</th>
                     </tr>
