@@ -220,7 +220,7 @@ export async function chi_tiet_giam_sat(p, { env, actor }) {
       ...m,
       la_nhom: co(m.la_nhom),
       la_muc_quan_trong: co(m.la_muc_quan_trong),
-      dat: co(m.dat),
+      dat: m.dat === null || m.dat === undefined ? null : co(m.dat),
       anh_minh_chung: moAnh(m.anh_minh_chung),
     })),
   }
@@ -346,8 +346,9 @@ export async function luu_giam_sat(p, { env, actor }) {
     )
   }
 
-  // ── Chấm điểm ──
-  // CHỈ cộng điểm các mục LÁ; dòng nhóm chỉ để hiển thị.
+    // ── Chấm điểm ──
+  // Chỉ tính các mục lá đã được chọn Đạt hoặc Không đạt.
+  // dat = null hoặc undefined: Không áp dụng, không tính điểm.
   const theoTiLeDat = qt.kieu_danh_gia === 'ti_le_dat'
   let diemToiDa = Number(qt.tong_diem_chuan)
   const nguong = await caiDatSo(env, 'nguong_dat_giam_sat', 90)
@@ -371,11 +372,15 @@ export async function luu_giam_sat(p, { env, actor }) {
     }))
     .filter((c) => c.muc && !c.muc.la_nhom)
 
+  // Loại các mục Không áp dụng khỏi phép tính.
+  const apDung = cham.filter(
+    (c) => c.dat !== null && c.dat !== undefined,
+  )
+
   let tong = 0
   let truotMucQuanTrong = false
 
-  for (const c of cham) {
-    // Bảng kiểm tỉ lệ % mục đạt: mỗi mục đạt tính 1.
+  for (const c of apDung) {
     tong += theoTiLeDat
       ? (c.dat ? 1 : 0)
       : Math.min(n0(c.diem_dat), Number(c.muc.diem_toi_da))
@@ -385,8 +390,14 @@ export async function luu_giam_sat(p, { env, actor }) {
     }
   }
 
+  // Mẫu số chỉ gồm các mục được áp dụng.
   if (theoTiLeDat) {
-    diemToiDa = [...muc.values()].filter((m) => !m.la_nhom).length
+    diemToiDa = apDung.length
+  } else {
+    diemToiDa = apDung.reduce(
+      (s, c) => s + Number(c.muc.diem_toi_da),
+      0,
+    )
   }
 
   const tiLe = !diemToiDa
@@ -394,7 +405,7 @@ export async function luu_giam_sat(p, { env, actor }) {
     : lamTron((tong / diemToiDa) * 100, 2)
 
   const ketQua =
-    tiLe >= nguong && !truotMucQuanTrong
+    diemToiDa > 0 && tiLe >= nguong && !truotMucQuanTrong
       ? 'dat'
       : 'khong_dat'
 
@@ -495,7 +506,7 @@ export async function luu_giam_sat(p, { env, actor }) {
       phieuId,
       c.muc.id,
       Math.min(n0(c.diem_dat), Number(c.muc.diem_toi_da)),
-      c.dat ? 1 : 0,
+      c.dat === null || c.dat === undefined ? null : (c.dat ? 1 : 0),
       chuoi(c.ghi_chu),
       nenAnh(c.anh_minh_chung),
     ])
