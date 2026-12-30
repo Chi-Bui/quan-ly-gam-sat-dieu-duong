@@ -57,7 +57,7 @@ function moAnh(v) {
  *
  * ĐD trưởng thấy phiếu của khoa mình, cộng thêm phiếu chính mình đi giám sát chéo.
  */
-function boLoc(p, actor) {
+function boLoc(p, actor, boQuaQuyTrinh = false) {
   const filter = donViLoc(actor, idHoacNull(p.p_don_vi_id))
   const dieu = []
   const tham = []
@@ -85,10 +85,10 @@ function boLoc(p, actor) {
   }
 
   const qt = idHoacNull(p.p_quy_trinh_id)
-  if (qt !== null) {
-    dieu.push('g.quy_trinh_id = ?')
-    tham.push(qt)
-  }
+if (!boQuaQuyTrinh && qt !== null) {
+  dieu.push('g.quy_trinh_id = ?')
+  tham.push(qt)
+}
 
   const tu = chuoi(p.p_tu)
   if (tu !== null) {
@@ -533,7 +533,11 @@ export async function xoa_giam_sat(p, { env, actor }) {
  * - Vẫn phân tích theo cấp, quy trình, đơn vị và mục chưa đạt.
  */
 export async function thong_ke_giam_sat(p, { env, actor }) {
-  const { sql, tham } = boLoc(p, actor)
+ const { sql, tham } = boLoc(p, actor)
+const {
+  sql: sqlDanhSach,
+  tham: thamDanhSach,
+} = boLoc(p, actor, true)
 
   const DEM = `count(*) as so_phieu,
     sum(case when g.ket_qua = 'dat' then 1 else 0 end) as so_dat,
@@ -592,7 +596,20 @@ export async function thong_ke_giam_sat(p, { env, actor }) {
         q.ten`,
     ...tham,
   )
-
+  // Danh sách quy trình dùng cho bộ lọc.
+  // Không áp dụng điều kiện lọc theo chính quy trình đang chọn.
+  const danhSachQuyTrinh = await tatCa(
+    env,
+    `select distinct
+        q.id,
+        q.ma,
+        q.ten,
+        coalesce(q.bo_phan_giam_sat, 'dieu_duong') as bo_phan_giam_sat
+       ${NGUON}
+       ${sqlDanhSach}
+       order by q.ma, q.ten`,
+    ...thamDanhSach,
+  )
   const theoDonVi = await tatCa(
     env,
     `select d.ma, d.ten, ${DEM}
@@ -626,7 +643,14 @@ export async function thong_ke_giam_sat(p, { env, actor }) {
     ...tham,
   )
 
-  return {
+    return {
+    danh_sach_quy_trinh: danhSachQuyTrinh.map((r) => ({
+      id: Number(r.id),
+      ma: r.ma,
+      ten: r.ten,
+      bo_phan_giam_sat: r.bo_phan_giam_sat,
+    })),
+
     tong_so: Number(tong?.so_phieu ?? 0),
     so_dat: Number(tong?.so_dat ?? 0),
     ti_le_dat: tong ? tiLeDat(tong) : null,
