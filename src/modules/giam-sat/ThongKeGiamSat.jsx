@@ -117,6 +117,7 @@ export default function ThongKeGiamSat() {
         Mã: r.ma,
         'Quy trình': r.ten,
         'Số phiếu': r.so_phieu,
+        'Số phiếu đạt': r.so_dat,
         'Tỉ lệ đạt (%)': r.ti_le_dat,
         'Điểm TB (%)': r.diem_tb,
       })),
