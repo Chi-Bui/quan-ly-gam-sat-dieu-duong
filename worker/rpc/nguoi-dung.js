@@ -199,7 +199,7 @@ export async function import_nguoi_dung(p, { env, actor }) {
  * không ai tự thao tác lên chính mình.
  */
 async function kiemTaiKhoan(env, actor, id) {
-  doiVaiTro(actor, ['admin', 'dd_truong'])
+  doiVaiTro(actor, ['admin'])
   if (actor.id === id) throw new LoiNghiepVu('Không thể thao tác lên tài khoản của chính mình')
 
   const dich = await dongDau(env, 'select don_vi_id, vai_tro from nguoi_dung where id = ?', id)
