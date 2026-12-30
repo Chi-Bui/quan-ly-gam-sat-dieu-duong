@@ -376,16 +376,27 @@ export default function PhieuGiamSat() {
         </Card>
       ) : (
         <Card
-          title={`Bảng kiểm — ${qtHienTai?.ten || ''}`}
-          tight
-          actions={
-            <span className="small muted">
-              Đã chấm {tinh.soDaCham}/{tinh.soMucLa} mục
-              {theoTiLeDat ? ' · đánh giá Đạt/Không đạt' : ` · thang điểm ${diem(diemToiDa)}`}
-              {tinh.soAnh > 0 && ` · ${tinh.soAnh} ảnh minh chứng`}
-            </span>
-          }
-        >
+  title={`Bảng kiểm — ${qtHienTai?.ten || ''}`}
+  tight
+  actions={
+    <div className="btn-row">
+      <Badge
+        tone={qtHienTai?.bo_phan_giam_sat === 'ksnk' ? 'warning' : 'brand'}
+      >
+        {qtHienTai?.bo_phan_giam_sat === 'ksnk'
+          ? 'Kiểm soát nhiễm khuẩn'
+          : 'Quy trình kỹ thuật'}
+      </Badge>
+      <span className="small muted">
+        Đã chấm {tinh.soDaCham}/{tinh.soMucLa} mục
+        {theoTiLeDat
+          ? ' · đánh giá Đạt/Không đạt'
+          : ` · thang điểm ${diem(diemToiDa)}`}
+        {tinh.soAnh > 0 && ` · ${tinh.soAnh} ảnh minh chứng`}
+      </span>
+    </div>
+  }
+>
           {bangKiem.map((m) =>
             m.la_nhom ? (
               <div key={m.id} className="phieu-muc nhom">
