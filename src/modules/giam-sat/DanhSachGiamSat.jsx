@@ -23,8 +23,8 @@ import { DOI_TUONG_VST } from '../../../chung/ve-sinh-tay.js'
 // Ba loại hiển thị trên bộ lọc nhanh. tNgan = nhãn rút gọn dùng trên mobile.
 const LOAI = [
   { v: '', t: 'Tất cả', tNgan: 'Tất cả' },
-  { v: 'quy_trinh', t: 'Quy trình kỹ thuật', tNgan: 'QT kỹ thuật' },
-  { v: 'co_hoi_vst', t: 'Cơ hội VST (5 thời điểm)', tNgan: 'Cơ hội VST' },
+  { v: 'dieu_duong', t: 'Quy trình kỹ thuật', tNgan: 'Quy trình kỹ thuật' },
+  { v: 'ksnk', t: 'Kiểm soát nhiễm khuẩn', tNgan: 'KSNK' },
 ]
 
 export default function DanhSachGiamSat() {
@@ -40,9 +40,19 @@ export default function DanhSachGiamSat() {
   // Loại giám sát lưu trên URL để Dashboard liên kết thẳng (?loai=co_hoi_vst).
   const [sp, setSp] = useSearchParams()
   const loai = sp.get('loai') || ''
-  const setLoai = (v) => setSp(v ? { loai: v } : {}, { replace: true })
-  const showGs = loai !== 'co_hoi_vst'
-  const showVst = loai !== 'quy_trinh'
+const setLoai = (v) => setSp(v ? { loai: v } : {}, { replace: true })
+
+// Tất cả: quy trình kỹ thuật + KSNK + cơ hội VST.
+// Quy trình kỹ thuật: chỉ bộ phận Điều dưỡng.
+// KSNK: chỉ các quy trình thuộc Kiểm soát nhiễm khuẩn.
+// Giữ tương thích đường dẫn Dashboard cũ ?loai=co_hoi_vst.
+const showGs = loai !== 'co_hoi_vst'
+const showVst = loai !== 'dieu_duong' && loai !== 'ksnk'
+
+const boPhanLoc =
+  loai === 'dieu_duong' || loai === 'ksnk'
+    ? loai
+    : null
 
   const now = new Date()
   const [loc, setLoc] = useState({ don_vi: '', cap: '' })
@@ -62,7 +72,7 @@ export default function DanhSachGiamSat() {
   }, [cheDo, ky])
 
   const qGs = useQuery({
-    queryKey: ['giam_sat', user.id, loc, khoang],
+    queryKey: ['giam_sat', user.id, loc, khoang, boPhanLoc],
     enabled: showGs,
     queryFn: () =>
       rpc('ds_giam_sat', {
@@ -70,6 +80,7 @@ export default function DanhSachGiamSat() {
         p_don_vi_id: loc.don_vi ? Number(loc.don_vi) : null,
         p_cap: loc.cap || null,
         p_quy_trinh_id: null, // lọc quy trình ở client (xem quyTrinhLoc)
+        p_bo_phan_giam_sat: boPhanLoc,
         p_tu: khoang.tu,
         p_den: khoang.den,
       }),
@@ -99,30 +110,48 @@ export default function DanhSachGiamSat() {
 
   // Đếm số phiếu theo từng quy trình (chỉ dòng quy trình kỹ thuật) — dữ liệu cho thẻ lọc nhanh.
   const theoQuyTrinh = useMemo(() => {
-    const m = new Map()
-    for (const r of rows) {
-      if (r.loai !== 'quy_trinh') continue
-      if (!m.has(r.quy_trinh_id)) {
-        m.set(r.quy_trinh_id, { id: r.quy_trinh_id, ma: r.ma_quy_trinh, ten: r.ten_quy_trinh, n: 0 })
-      }
-      m.get(r.quy_trinh_id).n += 1
+  const m = new Map()
+
+  for (const r of rows) {
+    if (r.loai !== 'quy_trinh') continue
+
+    if (!m.has(r.quy_trinh_id)) {
+      m.set(r.quy_trinh_id, {
+        id: r.quy_trinh_id,
+        ma: r.ma_quy_trinh,
+        ten: r.ten_quy_trinh,
+        n: 0,
+      })
     }
-    return [...m.values()].sort(
-      (a, b) => b.n - a.n || String(a.ma || a.ten).localeCompare(String(b.ma || b.ten), 'vi'),
-    )
-  }, [rows])
+
+    m.get(r.quy_trinh_id).n += 1
+  }
+
+  return [...m.values()].sort(
+    (a, b) => b.n - a.n || String(a.ma || a.ten).localeCompare(String(b.ma || b.ten), 'vi'),
+  )
+}, [rows])
 
   // Thẻ lọc nhanh theo quy trình chỉ dùng được khi trong phạm vi có dòng quy trình.
   const hienChipQuyTrinh = showGs && theoQuyTrinh.length > 0
 
   // Danh sách hiển thị sau khi áp thẻ lọc nhanh theo quy trình (lọc quy trình thì ẩn dòng VST).
   const hien = useMemo(
-    () =>
-      quyTrinhLoc
-        ? rows.filter((r) => r.loai === 'quy_trinh' && String(r.quy_trinh_id) === String(quyTrinhLoc))
-        : rows,
-    [rows, quyTrinhLoc],
-  )
+  () =>
+    quyTrinhLoc
+      ? rows.filter((r) => {
+          if (r.loai !== 'quy_trinh') return false
+          if (String(r.quy_trinh_id) !== String(quyTrinhLoc)) return false
+
+          if (loai === 'dieu_duong' || loai === 'ksnk') {
+            return (r.bo_phan_giam_sat || 'dieu_duong') === loai
+          }
+
+          return true
+        })
+      : rows,
+  [rows, quyTrinhLoc, loai],
+)
 
   const xoaMut = useMutation({
     mutationFn: (r) =>
@@ -149,7 +178,12 @@ export default function DanhSachGiamSat() {
     const ws = XLSX.utils.json_to_sheet(
       hien.map((r) => ({
         'Thời gian': r.loai === 'co_hoi_vst' ? ngay(r.thoi_gian_gs) : ngayGio(r.thoi_gian_gs),
-        'Loại': r.loai === 'co_hoi_vst' ? 'Cơ hội VST (5 thời điểm)' : 'Quy trình kỹ thuật',
+        'Loại':
+  r.loai === 'co_hoi_vst'
+    ? 'Cơ hội VST (5 thời điểm)'
+    : r.bo_phan_giam_sat === 'ksnk'
+      ? 'Kiểm soát nhiễm khuẩn'
+      : 'Quy trình kỹ thuật',
         'Nội dung': noiDung(r),
         'Khoa được giám sát': r.ten_don_vi,
         'Cấp giám sát': CAP_GIAM_SAT[r.cap_giam_sat],
@@ -185,21 +219,30 @@ export default function DanhSachGiamSat() {
         </span>
       ),
     },
-    {
+        {
       key: 'loai',
       nhan: 'Loại',
       width: '9%',
-      anMobile: true, // thẻ mobile không hiện hàng "Loại" (tiêu đề thẻ đã phân biệt)
-      render: (r) =>
-        r.loai === 'co_hoi_vst' ? (
-          <Badge tone="info">
-            <Droplets size={13} /> Cơ hội VST
+      anMobile: true,
+      render: (r) => {
+        if (r.loai === 'co_hoi_vst') {
+          return (
+            <Badge tone="info">
+              <Droplets size={13} /> Cơ hội VST
+            </Badge>
+          )
+        }
+
+        return r.bo_phan_giam_sat === 'ksnk' ? (
+          <Badge tone="warning">
+            <ClipboardCheck size={13} /> KSNK
           </Badge>
         ) : (
           <Badge tone="brand">
             <ClipboardCheck size={13} /> Quy trình
           </Badge>
-        ),
+        )
+      },
     },
     {
       key: 'noi_dung',
@@ -315,9 +358,19 @@ export default function DanhSachGiamSat() {
           <h1>Giám sát</h1>
           <p className="only-desktop">
             {laDDTruong
-              ? `Khoa tự giám sát · ${user.ten_don_vi}`
-              : 'Phòng Điều dưỡng giám sát tại các đơn vị'}{' '}
-            · quy trình kỹ thuật &amp; vệ sinh tay · {hien.length} phiếu
+  ? `Khoa tự giám sát · ${user.ten_don_vi}`
+  : loai === 'ksnk'
+    ? 'Kiểm soát nhiễm khuẩn giám sát tại các đơn vị'
+    : loai === 'dieu_duong'
+      ? 'Phòng Điều dưỡng giám sát tại các đơn vị'
+      : 'Giám sát quy trình kỹ thuật và kiểm soát nhiễm khuẩn toàn viện'}{' '}
+           · {loai === 'ksnk'
+  ? 'Kiểm soát nhiễm khuẩn'
+  : loai === 'dieu_duong'
+    ? 'Quy trình kỹ thuật điều dưỡng'
+   : loai === 'co_hoi_vst'
+  ? 'Cơ hội vệ sinh tay (5 thời điểm)'
+  : 'Quy trình kỹ thuật, KSNK và cơ hội VST'} · {hien.length} phiếu
             {quyTrinhLoc && rows.length !== hien.length ? ` / ${rows.length}` : ''}
           </p>
         </div>
@@ -398,7 +451,17 @@ export default function DanhSachGiamSat() {
               placeholder="Tất cả"
               options={[
                 { value: '', label: 'Tất cả' },
-                ...quyTrinh.map((q) => ({ value: q.id, label: `${q.ma ? `${q.ma} — ` : ''}${q.ten}` })),
+               ...quyTrinh
+  .filter((q) => {
+    if (loai === 'dieu_duong' || loai === 'ksnk') {
+      return (q.bo_phan_giam_sat || 'dieu_duong') === loai
+    }
+    return true
+  })
+  .map((q) => ({
+    value: q.id,
+    label: `${q.ma ? `${q.ma} — ` : ''}${q.ten}`,
+  })),
               ]}
             />
           </Field>
