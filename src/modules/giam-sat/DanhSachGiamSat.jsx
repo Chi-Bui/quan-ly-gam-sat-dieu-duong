@@ -25,8 +25,8 @@ const LOAI = [
   { v: '', t: 'Tất cả', tNgan: 'Tất cả' },
   { v: 'dieu_duong', t: 'Quy trình kỹ thuật', tNgan: 'Quy trình kỹ thuật' },
   { v: 'ksnk', t: 'Kiểm soát nhiễm khuẩn', tNgan: 'KSNK' },
+  { v: 'co_hoi_vst', t: 'Cơ hội VST (5 thời điểm)', tNgan: 'Cơ hội VST' },
 ]
-
 export default function DanhSachGiamSat() {
   const { user, laDDTruong, laAdmin } = useAuth()
   const nav = useNavigate()
@@ -363,7 +363,9 @@ const boPhanLoc =
     ? 'Kiểm soát nhiễm khuẩn giám sát tại các đơn vị'
     : loai === 'dieu_duong'
       ? 'Phòng Điều dưỡng giám sát tại các đơn vị'
-      : 'Giám sát quy trình kỹ thuật và kiểm soát nhiễm khuẩn toàn viện'}{' '}
+     : loai === 'co_hoi_vst'
+  ? 'Giám sát tuân thủ 5 thời điểm vệ sinh tay'
+  : 'Giám sát quy trình kỹ thuật, kiểm soát nhiễm khuẩn và cơ hội VST toàn viện'}{' '}
            · {loai === 'ksnk'
   ? 'Kiểm soát nhiễm khuẩn'
   : loai === 'dieu_duong'
@@ -508,7 +510,7 @@ const boPhanLoc =
         </div>
       </div>
 
-      {hienChipQuyTrinh && (
+{hienChipQuyTrinh && loai !== 'co_hoi_vst' && (
         <div className="toolbar only-desktop" style={{ marginBottom: 10 }}>
           <Field label="Lọc nhanh theo quy trình">
             <div className="btn-row" style={{ flexWrap: 'wrap' }}>
