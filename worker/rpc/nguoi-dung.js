@@ -31,7 +31,7 @@ export async function ds_nguoi_dung(p, { env, actor }) {
 }
 
 export async function luu_nguoi_dung(p, { env, actor }) {
-  doiVaiTro(actor, ['admin', 'phong_dd'])
+  doiVaiTro(actor, ['admin'])
 
   const id = idHoacNull(p.p_id)
   let vaiTro = p.p_vai_tro
