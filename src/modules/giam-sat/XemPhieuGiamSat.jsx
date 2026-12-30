@@ -88,10 +88,17 @@ export default function XemPhieuGiamSat() {
             <div>{tenBenhVien().toUpperCase()}</div>
             <div className="gach">{tenPhong().toUpperCase()}</div>
           </div>
-          <div className="bk-ten">
-            <div>BẢNG KIỂM</div>
-            <div>{(p.ten_quy_trinh || '').toUpperCase()}</div>
-          </div>
+         <div className="bk-ten">
+  <div>BẢNG KIỂM</div>
+  <div>
+    {(p.ten_quy_trinh || '').toUpperCase()}
+  </div>
+  <div className="small">
+    {p.bo_phan_giam_sat === 'ksnk'
+      ? 'KIỂM SOÁT NHIỄM KHUẨN'
+      : 'PHÒNG ĐIỀU DƯỠNG'}
+  </div>
+</div>
         </header>
 
         <div className="bk-tt">
