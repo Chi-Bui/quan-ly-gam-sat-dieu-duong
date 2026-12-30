@@ -35,12 +35,11 @@ export default function TabNguoiDung() {
   const [tuKhoa, setTuKhoa] = useState('')
   const [moNhap, setMoNhap] = useState(false)
 
-  const quanLy = laAdmin || laDDTruong
-  /** ĐD trưởng chỉ đụng được tài khoản ĐD trưởng cùng đơn vị. */
-  const coQuyen = (r) =>
-    laAdmin || (laDDTruong && r.vai_tro === 'dd_truong' && r.don_vi_id === user.don_vi_id)const quanLy = laAdmin
-/** Chỉ admin được quản lý tài khoản. Các vai trò khác chỉ xem. */
-const coQuyen = () => laAdmin
+  
+  const quanLy = laAdmin
+  /** Chỉ admin được quản lý tài khoản. Các vai trò khác chỉ xem. */
+  const coQuyen = () => laAdmin
+
 
   const { data: rows = [], isPending: isLoading, error } = useQuery({
     queryKey: ['nguoi_dung', user.id],
